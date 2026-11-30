@@ -371,17 +371,38 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
          + 1px padding + the row's 8px = the pill's 10px), and the list grows with its steps up to four rows, then scrolls */
       /* (request, 27 Nov 2026: "while it works the box is separate, finished it is combined - make it the same") the opened FINISHED
          group takes the live box too: pill on top, the box 6px under it - Option 10's dashed panel under the pill is gone here */
-      'body.mxpf .mira-activity-group>.mira-group-fold{margin:6px 0 0;padding:4px 1px;border:1px solid var(--mira-border);border-radius:8px;background:var(--mira-surface);animation:mxpfrow .24s ease-out both}'+
+      'body.mxpf .mira-activity-group>.mira-group-fold{margin:6px 0 0;padding:4px 1px;border:1px solid var(--mira-border);border-radius:8px;background:var(--mira-surface);animation:mxpfrow .28s cubic-bezier(.05,.7,.1,1) both}'+
       'body.mxpf .mira-group-steps{margin:0;padding:0;border:0;border-radius:0;background:none}'+
-      'body.mxpf .mxpl-glive .mira-group-steps{max-height:200px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-behavior:smooth}'+
+      'body.mxpf .mxpl-glive .mira-group-steps{max-height:200px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}'+
       /* …and the Thought's reasoning shows WHILE it thinks, streaming in word by word under its row (request, 27 Nov 2026) */
-      'body.mxpf .mxpl-glive .mxpl-th .mira-step-reasoning{display:block!important}'+
-      'body.mxpf .mxpl-glive .mxpl-th .mira-step-reasoning .mx-w{display:inline-block;animation:mxpfw .26s ease-out both!important;animation-delay:calc(var(--mxpf-w,0) * 22ms + 150ms)!important}'+
+      /* EVERY step opens while it is the current one (request, 30 Nov 2026: "only the Thought shows its details while it thinks -
+         all five steps should expand and collapse with the animation"): the CURRENT step (.mxpf-cur) shows its details - a tool step
+         its Request / Response (tab bar, then the table row by row), a Thought its reasoning word by word; when the next step lands the
+         one before plays its details out (.mxpf-leave, 220ms) and closes, so the box always holds the step being worked on, open. */
+      'body.mxpf .mxpl-glive .mira-group-step:is(.mxpf-cur,.mxpf-leave) .mira-step-row~:is(.mira-tool-body,.mira-step-reasoning){display:block!important}'+
+      'body.mxpf .mxpl-glive .mxpf-cur .mira-step-row~*{animation:mxpfrow .28s cubic-bezier(.05,.7,.1,1) both}'+
+      'body.mxpf .mxpl-glive .mxpf-cur .mira-step-row~* .mxpl-tbar{animation:mxpfrow .28s cubic-bezier(.05,.7,.1,1) .08s both}'+
+      /* WRITING, not flashing (request, 30 Nov 2026: "the animation is very fast - show the text like it is being written"): the
+         current step's text comes in word by word IN READING ORDER - a table row's label, then its value word by word, then the next
+         row; a Thought's reasoning word by word - 45ms apart, each word a soft .42s rise out of a slight blur. One index, --mxpf-k,
+         runs through the whole step (set in plPaint), and the step stays current until its text is written (mxpfPace). */
+      '@keyframes mxpfwr{from{filter:opacity(0) blur(2px);transform:translateY(3px)}to{filter:none;transform:none}}'+
+      /* UX pass (30 Nov 2026, from research): 45ms a word is ~1,300 wpm - nobody reads along, it reads as decoration (average
+         reading is ~4 words a second). Prose (a Thought) now writes at 100ms a word; a Request / Response table comes in ROW BY
+         ROW (label + value together, 180ms apart) - products stream prose but fade tables in whole (Cloudscape GenAI loading). */
+      'body.mxpf .mxpl-glive .mxpf-cur .mxpl-kv>*{animation:mxpfwr .32s cubic-bezier(.05,.7,.1,1) both!important;animation-delay:calc(var(--mxpf-j,0) * 180ms + 200ms)!important}'+
+      'body.mxpf .mxpl-glive .mxpf-cur .mira-step-reasoning .mx-w{display:inline-block;animation:mxpfwr .42s ease-out both!important;animation-delay:calc(var(--mxpf-k,0) * 100ms + 200ms)!important}'+
+      'body.mxpf .mxpf-meta{color:var(--mira-text-muted);-webkit-text-fill-color:var(--mira-text-muted);font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}'+
+      'body.mxpf .mxpf-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}'+
+      'body.mxpf .mxpl-glive .mxpf-cur .mxpl-kv>dt{display:block}'+
+      '@media (prefers-reduced-motion:reduce){body.mxpf .mxpl-glive .mxpf-cur .mxpl-kv>*,body.mxpf .mxpl-glive .mxpf-cur .mxpl-kv>dt,body.mxpf .mxpl-glive .mxpf-cur .mxpl-kv .mxpf-wd,body.mxpf .mxpl-glive .mxpf-cur .mira-step-reasoning .mx-w{animation:none!important}}'+
+      'body.mxpf .mxpl-glive .mxpf-leave .mira-step-row~*{animation:mxpfout .18s cubic-bezier(.3,0,.8,.15) both!important}'+
+      'body.mxpf .mxpl-glive .mxpf-cur .mira-step-row .mira-step-chevron{transform:rotate(90deg);transition:transform .2s}'+
       /* opening a finished group (request, 27 Nov 2026: "inside the group, expand shows all the text with animation"): the rows
          slide in one after another (--mxpf-i, 50ms apart); opening one step slides its Request / Response or reasoning in.
          Keyed on .mxpf-anim, set by a click on the head, so the end of the live play never replays it. */
       '@keyframes mxpfrow{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}'+
-      'body.mxpf .mira-activity-group.mxpf-anim:not(.mxpl-glive)>.mira-group-head[aria-expanded="true"]~.mira-group-fold .mira-group-step{animation:mxpfrow .32s ease-out both;animation-delay:calc(var(--mxpf-i,0) * 50ms)}'+
+      'body.mxpf .mira-activity-group.mxpf-anim:not(.mxpl-glive)>.mira-group-head[aria-expanded="true"]~.mira-group-fold .mira-group-step{animation:mxpfrow .32s cubic-bezier(.05,.7,.1,1) both;animation-delay:calc(var(--mxpf-i,0) * 50ms)}'+
       'body.mxpf .mira-activity-group:not(.mxpl-glive) .mira-step-row[aria-expanded="true"]~*{animation:mxpfrow .28s ease-out both}'+
       /* …and the SUB-POINTS inside an opened step (request, 27 Nov 2026: "only the main points animate - the text inside, with its
          points and sub-points, should animate too"): the Request / Response tab bar first, then each label | value row of its table
@@ -396,9 +417,11 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
       '@keyframes mxpfw2{from{filter:opacity(0)}to{filter:none}}'+
       '@keyframes mxpfout{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px)}}'+
       'body.mxpf .mira-activity-group.mxpf-anim:not(.mxpl-glive)>.mira-group-head[aria-expanded="true"]~.mira-group-fold .mira-step-row .mx-w{animation:mxpfw2 .3s ease-out both!important;animation-delay:calc(var(--mxpf-gw,0) * 14ms + 80ms)!important}'+
-      'body.mxpf .mira-activity-group.mxpf-out>.mira-group-fold .mira-group-step{animation:mxpfout .18s ease-in both!important;animation-delay:calc(var(--mxpf-r,0) * 35ms)!important}'+
-      'body.mxpf .mira-activity-group.mxpf-out>.mira-group-fold{animation:mxpfout .16s ease-in both!important;animation-delay:var(--mxpf-fd,0ms)!important}'+
-      'body.mxpf .mira-group-step.mxpf-sout .mira-step-row~*{animation:mxpfout .18s ease-in both!important}'+
+      'body.mxpf .mira-activity-group.mxpf-out>.mira-group-fold .mira-group-step{animation:mxpfout .18s cubic-bezier(.3,0,.8,.15) both!important;animation-delay:calc(var(--mxpf-r,0) * 35ms)!important}'+
+      'body.mxpf .mira-activity-group.mxpf-out>.mira-group-fold{animation:mxpfout .16s cubic-bezier(.3,0,.8,.15) both!important;animation-delay:var(--mxpf-fd,0ms)!important}'+
+      'body.mxpf .mira-group-step.mxpf-sout .mira-step-row~*{animation:mxpfout .18s cubic-bezier(.3,0,.8,.15) both!important}'+
+      /* the next group's pill slides in as it arrives */
+      'body.mxpf .mira-activity-group.mxpf-new>.mira-group-head{animation:mxpfrow .32s cubic-bezier(.05,.7,.1,1) both}'+
       'body.mxpf .mira-activity-group:not(.mxpl-glive) .mira-step-row[aria-expanded="true"]~* .mxpl-kv>*{animation:mxpfrow .3s ease-out both;animation-delay:calc(var(--mxpf-j,0) * 60ms + 120ms)}'+
       'body.mxpf .mira-activity-group:not(.mxpl-glive) .mira-step-row[aria-expanded="true"]~* .mxpl-tbar{animation:mxpfrow .28s ease-out both}'+
       'body.mxpf .mira-activity-group:not(.mxpl-glive) .mira-step-row[aria-expanded="true"]~* .mx-w{display:inline-block;animation:mxpfw .26s ease-out both!important;animation-delay:calc(var(--mxpf-w,0) * 16ms + 80ms)!important}'+
@@ -452,16 +475,40 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
         var lab=names.length?names.join(' \u00b7 '):'Thought'; g.classList.toggle('mxpl-glive',live);
         /* Option 11: the newest visible step is the current one, and the fixed panel follows it */
         if(document.body.classList.contains('mxpf')){ var vis=$$('.mira-group-step:not(.mx-hide)',g), cur=vis[vis.length-1];
-          vis.forEach(function(x){ x.classList.toggle('mxpf-cur',live&&x===cur); });
+          /* the step that stops being current plays its details out before it closes */
+          vis.forEach(function(x){ var was=x.classList.contains('mxpf-cur'), now=live&&x===cur; if(was&&!now&&live){ x.classList.add('mxpf-leave'); clearTimeout(x.__lv); x.__lv=setTimeout(function(){ x.classList.remove('mxpf-leave'); },220); } x.classList.toggle('mxpf-cur',now); });
+          /* number the current step's sub-points: its table rows in pairs, its reasoning's words */
+          if(live&&cur&&!cur.__mxj){ cur.__mxj=1; var k=0;
+            var rows=0, dls=$$('section.mxpl-on .mxpl-kv',cur); if(!dls.length) dls=$$('.mxpl-kv',cur);
+            $$('.mxpl-kv',cur).forEach(function(dl){ [].slice.call(dl.children).forEach(function(c,i){ c.style.setProperty('--mxpf-j',Math.floor(i/2)); }); });
+            dls.forEach(function(dl){ rows+=Math.ceil(dl.children.length/2); });
+            $$('.mira-step-reasoning .mx-w',cur).forEach(function(w){ w.style.setProperty('--mxpf-k',k++); });
+            cur.__mxn=k; cur.__mxr=rows; }
           $$('.mira-group-step',g).forEach(function(x,i){ x.style.setProperty('--mxpf-i',i); });
           $$('.mxpl-th',g).forEach(function(t){ if(!t.__mxi){ t.__mxi=1; $$('.mira-step-reasoning .mx-w',t).forEach(function(w,i){ w.style.setProperty('--mxpf-w',Math.min(i,120)); }); } });
-          var sl=$('.mira-group-steps',g); if(live&&sl&&sl.__n!==vis.length){ sl.__n=vis.length; sl.scrollTop=sl.scrollHeight;
-            /* a Thought's words stream in for ~2s: follow them down as they land */
-            if(cur&&cur.classList.contains('mxpl-th')){ var n=0, ft=setInterval(function(){ sl.scrollTop=sl.scrollHeight; if(++n>14) clearInterval(ft); },150); } } }
+          /* (fix, 30 Nov 2026: the box never scrolled - setting scrollTop under scroll-behavior:smooth every 150ms restarted the
+             smooth scroll each time, so it stayed at 0 and the open step's table was cut off) while the group works, one per-frame
+             loop eases the list down to its newest content - a step landing, its details opening, its words streaming in */
+          var sl=$('.mira-group-steps',g); if(sl&&!sl.__escw){ sl.__escw=1; var esc=function(){ sl.__esc=1; }; sl.addEventListener('wheel',esc,{passive:true}); sl.addEventListener('touchmove',esc,{passive:true}); }
+          if(live&&sl&&!sl.__raf){ var tick=function(){ if(!g.classList.contains('mxpl-glive')||!sl.isConnected){ sl.__raf=0; return; }
+              var d=(sl.scrollHeight-sl.clientHeight)-sl.scrollTop; if(sl.__esc){ if(d<24) sl.__esc=0; else { sl.__raf=setTimeout(tick,16); return; } } if(d>0.5) sl.scrollTop=sl.scrollTop+Math.max(1,d*0.18); else if(d<-0.5) sl.scrollTop=sl.scrollHeight;
+              sl.__raf=setTimeout(tick,16); }; sl.__raf=setTimeout(tick,16); } }
         var tsv=$('.mxpl-th .mira-step-icon svg',g), tic=tsv?tsv.outerHTML:plIco('brain');
         var p=$('.mxpl-pill',h); if(!p){ p=document.createElement('span'); p.className='mxpl-pill'; p.innerHTML='<span class="mxpl-ic" aria-hidden="true"></span><span class="mxpl-l"></span><span class="mxpl-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span><span class="mxpl-cv" aria-hidden="true">'+plIco('chevron-down')+'</span>'; h.appendChild(p); }
         var pic=$('.mxpl-ic',p); if(pic.__s!==tic){ pic.__s=tic; pic.innerHTML=tic; }
-        var l=$('.mxpl-l',p); plLabel(l, names.length ? names : ['Thought']); p.classList.toggle('mxpl-live',live); }); };
+        var l=$('.mxpl-l',p); plLabel(l, names.length ? names : ['Thought']); p.classList.toggle('mxpl-live',live);
+        if(document.body.classList.contains('mxpf')) mxpfMeta(g,p,live); }); };
+    /* Option 11 (UX pass, 30 Nov 2026): while a group works its pill counts up (" \u00b7 12s"); finished, it reads " \u00b7 5 steps \u00b7 22s"
+       (ChatGPT "Thought for 5s", Perplexity "Completed N steps"). A polite status region tells screen readers "Mira is working"
+       then "Done, 5 steps, 22 seconds" - never the streamed text. */
+    var mxpfSay=function(t){ var r=document.getElementById('mxpf-sr'); if(!r){ r=document.createElement('div'); r.id='mxpf-sr'; r.className='mxpf-sr'; r.setAttribute('role','status'); r.setAttribute('aria-live','polite'); r.setAttribute('aria-atomic','true'); document.body.appendChild(r); } r.textContent=t; };
+    var mxpfMeta=function(g,p,live){ if(live&&!g.__t0){ g.__t0=Date.now(); mxpfSay('Mira is working'); }
+      var m=$('.mxpf-meta',p); if(!m){ m=document.createElement('span'); m.className='mxpf-meta'; p.insertBefore(m,$('.mxpl-dots',p)); }
+      if(live){ m.textContent=' \u00b7 '+Math.max(1,Math.round((Date.now()-g.__t0)/1000))+'s'; return; }
+      if(!g.__t0){ m.textContent=''; return; }
+      if(!g.__sum){ var sec=Math.max(1,Math.round((Date.now()-g.__t0)/1000)), n=$$('.mira-group-step',g).length; g.__sum=n+' step'+(n===1?'':'s')+' \u00b7 '+sec+'s'; mxpfSay('Done, '+n+' step'+(n===1?'':'s')+', '+sec+' seconds'); }
+      m.textContent=' \u00b7 '+g.__sum; };
+    if(v==='pillfx'){ mxpfSay(''); setInterval(function(){ $$('.mira-activity-group.mxpl-glive').forEach(function(g){ var pp=$('.mxpl-pill',g); if(pp) mxpfMeta(g,pp,true); }); },1000); }
     /* the label animates as it changes (request, 27 Nov 2026: "the new text shows instantly - add an in and an out animation").
        One span per name: a name ADDED to the end slides up and fades in; when the list is REPLACED (not just extended) the old
        label slides up and fades out first, then the new one comes in. A name entering wears its own muted ink for the 280ms of
@@ -485,8 +532,8 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
         if(h.__pass) return;
         /* closing a finished, open group: rows out last-to-first, then the box, then the real click */
         if(h.getAttribute('aria-expanded')==='true'&&!g.classList.contains('mxpl-glive')&&!mxpfRM){ e.preventDefault(); e.stopPropagation(); if(g.classList.contains('mxpf-out')) return;
-          var sts=$$('.mira-group-step:not(.mx-hide)',g), n=sts.length; sts.forEach(function(x,i){ x.style.setProperty('--mxpf-r',n-1-i); });
-          var fd=Math.max(0,n-1)*35+140; g.style.setProperty('--mxpf-fd',fd+'ms'); g.classList.add('mxpf-out');
+          var sts=$$('.mira-group-step:not(.mx-hide)',g), n=sts.length, per=Math.min(35,Math.floor(300/Math.max(1,n))); sts.forEach(function(x,i){ x.style.setProperty('--mxpf-r',(n-1-i)*per/35); });
+          var fd=Math.max(0,n-1)*per+140; g.style.setProperty('--mxpf-fd',fd+'ms'); g.classList.add('mxpf-out');
           setTimeout(function(){ h.__pass=1; h.click(); h.__pass=0; g.classList.remove('mxpf-out'); },fd+170); return; }
         /* opening: number every row's words through the group, and the sub-points of each step */
         g.classList.add('mxpf-anim'); $$('.mira-group-step',g).forEach(mxpfIdx); $$('.mira-step-row .mx-w',g).forEach(function(w,i){ w.style.setProperty('--mxpf-gw',Math.min(i,140)); }); return; }
@@ -845,7 +892,25 @@ function mxSpec(o){ var key=o.key, v=o.v||''; if(/o[23]/.test(v)){ MX.runOpt='2'
     /* …and the same for EVERY option (request, 25 Nov 2026: "fix this in all options of Thinking group"): each Playing state ends
        open, with no replay. Two stay as they were: Option 1 · Finished, folded ('done') shows the folded end on purpose, and
        Option 4 · Tool chips (tg3) opens its steps from its own chips (.mxt-open), not from the head's state. */
-    playGroup(k[0],P).then(function(){ var hd=$('.mira-group-head',k[0]); if(v==='done'||v==='lavd'||/^tg3/.test(v)||v==='pill'||v==='pillfx') return;
+    /* Option 11: a step waits for its own text to finish writing (250ms + 45ms a word + .42s) and ~1s to read, instead of a fixed
+       1.1s - the step is numbered by plPaint a moment after it lands, so the wait measures it after 80ms */
+    /* (30 Nov 2026: "when the group finishes it should collapse with the out animation, and the next group comes in with the
+       same animation") after the LAST step's text is written, the group plays its rows out (last first) and the box closes into
+       the pill (mxpfExit) before playGroup folds it; then the conversation's next group (the 7-step one from the next message)
+       slides in under it and plays the same way (mxpfNext). */
+    var mxpfRM2=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mxpfExit=function(g){ if(P.fast||mxpfRM2) return Promise.resolve(); var sts=$$('.mira-group-step:not(.mx-hide)',g), n=sts.length;
+      var per=Math.min(35,Math.floor(300/Math.max(1,n))); sts.forEach(function(x,i){ x.style.setProperty('--mxpf-r',(n-1-i)*per/35); }); var fd=Math.max(0,n-1)*per+140; g.style.setProperty('--mxpf-fd',fd+'ms'); g.classList.add('mxpf-out');
+      return P.wait(fd+170); };
+    var PG=P; if(v==='pillfx'){ PG=Object.create(P); PG.wait=function(ms){ if(ms!==1100) return P.wait(ms);
+      return P.wait(80).then(function(){ var cu=document.querySelector('.mxpl-glive .mxpf-cur'), n=(cu&&cu.__mxn)||0, rw=(cu&&cu.__mxr)||0;
+        return P.wait(Math.min(12000,Math.max(1600,200+rw*180+n*100+420+1000))).then(function(){ var g=cu&&cu.closest('.mira-activity-group'); if(!g) return;
+          var all=$$('.mira-group-step',g); if(all[all.length-1]===cu) return mxpfExit(g); }); }); }; }
+    var mxpfNext=function(){ k[0].classList.remove('mxpf-out'); if(P.stopped) return;
+      P.wait(700).then(function(){ var src=R.A2&&$('.mira-activity-group',R.A2); if(!src||P.stopped) return;
+        var g2=src.cloneNode(true); g2.classList.add('mxpf-new'); g2.classList.add('mx-hide'); k[0].parentNode.insertBefore(g2,k[0].nextSibling);
+        return playGroup(g2,PG).then(function(){ g2.classList.remove('mxpf-out'); }); }); };
+    playGroup(k[0],PG).then(function(){ var hd=$('.mira-group-head',k[0]); if(v==='pillfx'){ mxpfNext(); return; } if(v==='done'||v==='lavd'||/^tg3/.test(v)||v==='pill') return;
       hd.setAttribute('aria-expanded','true'); var hc=$('.mira-step-chevron',hd); if(hc) hc.classList.add('is-open');
       /* the head as live words it: two skills read as one clause ("used the runbook-guide and observeops-rca skills"), and the
          failure count follows the title OUTSIDE its ellipsis, so a long summary can never cut "· 1 failed" off */

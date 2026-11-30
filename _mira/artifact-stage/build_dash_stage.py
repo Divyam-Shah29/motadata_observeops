@@ -35,6 +35,27 @@ drv = r"""<script>
         if(!mw){ if(n<40) return setTimeout(function(){go(n+1)},150); document.title='ERR no tile'; return; }
         var ms=scroller(mw); if(ms){ ms.scrollTop+=mw.getBoundingClientRect().top-ms.getBoundingClientRect().top-90; }
         wSelect(mw); document.title='READY'; return; }
+      /* Single Value · Data and Chart view (30 Nov 2026, moved out of the editor): opens the first Single Value card in Edit Widget with
+         both controls back (window.__CMPFULL); the variants set the Data state or the Line view */
+      if(S.key==='svedit'){ window.__CMPFULL=1; var el=(typeof WIDGETS!=='undefined'&&WIDGETS[curG])||[], ei=-1;
+        for(var eq=0;eq<el.length;eq++){ if(el[eq]&&el[eq].t==='cmp'&&!(el[eq].cmpopt>1)){ ei=eq; break; } }
+        if(ei<0||typeof cwOpen!=='function'){ if(n<40) return setTimeout(function(){go(n+1)},150); document.title='ERR no card'; return; }
+        var ev=S.v||''; el[ei].cmpDemo=ev==='noprev'?'noprev':ev==='nodata'?'nodata':'ok'; el[ei].cmpView=ev==='line'?'Line':'Area';
+        cwOpen(curG,ei); setTimeout(function(){ document.title='READY'; },700); return; }
+      /* Single Value options 2 · 3 · 5 · 6 (30 Nov 2026, moved off the board): the stage adds the asked card at the top, the values the board shipped */
+      /* Mira AI Prompt · design 3 (30 Nov 2026, moved out of the Add New Widget drawer): drops the design-3 prompt tile at the end of the board */
+      if(S.key==='mira3'){ if(typeof awAddMira!=='function'){ if(n<40) return setTimeout(function(){go(n+1)},150); document.title='ERR no mira'; return; }
+        awAddMira(3); setTimeout(function(){ var mt=document.querySelectorAll('#dashGrid [data-mid]'), w=mt.length?mt[mt.length-1].closest('.widget'):null; if(w){ var ms=scroller(w); if(ms){ ms.scrollTop+=w.getBoundingClientRect().top-ms.getBoundingClientRect().top-90; } } document.title='READY'; },900); return; }
+      if(S.key==='sv2356'){ var vo=+String(S.v||'o2').replace(/\D/g,'')||2, vl=(typeof WIDGETS!=='undefined'&&WIDGETS[curG])||[], vi=-1;
+        for(var vq=0;vq<vl.length;vq++){ if(vl[vq]&&vl[vq].t==='cmp'&&vl[vq].cmpopt===vo){ vi=vq; break; } }
+        if(vi<0){ vl.unshift({ t:'cmp', title:vo===3?'CPU vs memory':'system.cpu.percent', span:vo>=4?4:6, h:vo>=4?190:310, seed:42902, trend:.89, color:'#14b8a6', acc:false,
+            ctr:'system.cpu.percent', agg:'Avg', src:'Metric', u:'%', cmpWith:'yesterday', cmpAs:'Percent', cmpUp:'Good', cmpLine:true, cmpView:vo===5?'Column':'Area', cmpLeg:true, cmpAx:true, cmpGrid:true, cmpLw:2,
+            cmpXtOn:false, cmpXt:'', cmpYtOn:false, cmpYt:'', cmpZtOn:false, cmpZt:'', cmpGr:5, cmpGu:'Minute', cmpWin:'24h', cmpPts:false, cmpPs:4, cmpBand:true, cmpStats:true,
+            cmpTbl:vo<3, cmpopt:vo, ctr2:vo===3?'system.memory.used.percent':'', cmpDemo:vo===6?'flat':'ok' }); vi=0; renderCanvas(); }
+        var vw=document.querySelector('#dashGrid .widget[data-g="'+curG+'"][data-i="'+vi+'"]');
+        if(!vw){ if(n<40) return setTimeout(function(){go(n+1)},150); document.title='ERR no card'; return; }
+        var vs=scroller(vw); if(vs){ vs.scrollTop+=vw.getBoundingClientRect().top-vs.getBoundingClientRect().top-90; }
+        document.title='READY'; return; }
       if(S.key==='sv78'){ var o8=/8/.test(S.v||''), ed=/e/.test(S.v||''), sl=(typeof WIDGETS!=='undefined'&&WIDGETS[curG])||[], si=-1;
         /* the option 7 and 8 cards are no longer on the board (24 Nov 2026) - the stage adds its three cards at the top, the same values
            the board shipped (a measured card twice, then the flat "No change" one) */
@@ -87,12 +108,16 @@ drv = r"""<script>
         wSelect(ww); document.title='READY'; return; }
       /* Compliance › Policies › the policy card (27 Nov 2026): Option 1 the 'gauges' card (the user's screenshot), Options 2 & 3 the device-led designs */
       if(S.key==='cplpc'){ if(typeof cplInit!=='function'){ if(n<40) return setTimeout(function(){go(n+1)},150); document.title='ERR no compliance'; return; }
-        CPLS.polView='grid'; CPLS.polOpen=false; CPLS.pcView=/5/.test(S.v||'')?'g5':/4/.test(S.v||'')?'g4':/3/.test(S.v||'')?'n3':/2/.test(S.v||'')?'n2':'gauges'; selectModuleByName('Compliance'); cplInit('Policies');
-        setTimeout(function(){ document.title=document.querySelector('.cplpb')?'READY':'ERR no card'; },300); return; }
+        CPLS.polView='grid'; CPLS.polOpen=false; CPLS.pcView=/6/.test(S.v||'')?'overview':/5/.test(S.v||'')?'g5':/4/.test(S.v||'')?'g4':/3/.test(S.v||'')?'n3':/2/.test(S.v||'')?'n2':'gauges'; selectModuleByName('Compliance'); cplInit('Policies');
+        setTimeout(function(){ document.title=document.querySelector('.cplpc')?'READY':'ERR no card'; },300); return; }
       /* Compliance › Policies › a policy's page, the KPI row (27 Nov 2026): Options 1-3 moved off the page; Option 4 is the page */
       if(S.key==='cplpd'){ if(typeof cplInit!=='function'){ if(n<40) return setTimeout(function(){go(n+1)},150); document.title='ERR no compliance'; return; }
         var m=/(\d)/.exec(S.v||''); CPLS.pdView=m?m[1]:'4'; selectModuleByName('Compliance'); cplInit('Policies'); cplPolOpen();
         setTimeout(function(){ document.title=document.getElementById('cplPolDet')?'READY':'ERR no policy page'; },300); return; }
+      /* Compliance › Policies › a policy › a device's page, the header row (30 Nov 2026): Option 6 is the page; the other five were moved here */
+      if(S.key==='cpldv'){ if(typeof cplInit!=='function'){ if(n<40) return setTimeout(function(){go(n+1)},150); document.title='ERR no compliance'; return; }
+        var dm={t:'tiles',g:'gauges',s:'simple',c:'compact','5':'cards','6':'cards6'}; CPLS.dvView=dm[(S.v||'6').slice(-1)]||'cards6'; selectModuleByName('Compliance'); cplInit('Policies'); cplPolOpen(); cplPolDev(0);
+        setTimeout(function(){ document.title=document.querySelector('.cpldvh')?'READY':'ERR no device page'; },300); return; }
       /* Compliance › Overview › Compliance Score (27 Nov 2026): Option 2 was moved off the board; the stage sets the view */
       if(S.key==='cplsc'){ if(typeof cplInit!=='function'){ if(n<40) return setTimeout(function(){go(n+1)},150); document.documentElement.classList.remove('dvhide'); document.title='ERR no compliance'; return; }
         CPLS.scView=/2/.test(S.v||'')?'2':'1'; selectModuleByName('Compliance'); cplInit('Overview'); document.documentElement.classList.remove('dvhide');

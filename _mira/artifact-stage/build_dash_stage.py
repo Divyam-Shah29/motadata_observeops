@@ -44,6 +44,10 @@ drv = r"""<script>
         cwOpen(curG,ei); setTimeout(function(){ document.title='READY'; },700); return; }
       /* Single Value options 2 · 3 · 5 · 6 (30 Nov 2026, moved off the board): the stage adds the asked card at the top, the values the board shipped */
       /* Mira AI Prompt · design 3 (30 Nov 2026, moved out of the Add New Widget drawer): drops the design-3 prompt tile at the end of the board */
+      /* Add widget tile (30 Nov 2026, moved off the board): shows the end-of-board tile and scrolls to it */
+      if(S.key==='addtile'){ window.__ADDTILE=1; if(typeof renderCanvas==='function') renderCanvas();
+        var at=document.querySelector('#dashGrid .wadd'); if(!at){ if(n<40) return setTimeout(function(){go(n+1)},150); document.title='ERR no tile'; return; }
+        var as=scroller(at); if(as){ as.scrollTop+=at.getBoundingClientRect().top-as.getBoundingClientRect().top-90; } document.title='READY'; return; }
       if(S.key==='mira3'){ if(typeof awAddMira!=='function'){ if(n<40) return setTimeout(function(){go(n+1)},150); document.title='ERR no mira'; return; }
         awAddMira(3); setTimeout(function(){ var mt=document.querySelectorAll('#dashGrid [data-mid]'), w=mt.length?mt[mt.length-1].closest('.widget'):null; if(w){ var ms=scroller(w); if(ms){ ms.scrollTop+=w.getBoundingClientRect().top-ms.getBoundingClientRect().top-90; } } document.title='READY'; },900); return; }
       if(S.key==='sv2356'){ var vo=+String(S.v||'o2').replace(/\D/g,'')||2, vl=(typeof WIDGETS!=='undefined'&&WIDGETS[curG])||[], vi=-1;

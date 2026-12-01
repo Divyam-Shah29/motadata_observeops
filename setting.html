@@ -45059,15 +45059,25 @@ function dpHelpHTML(){
 
 /* ── Create Credential Profile — the live 682px drawer over a blurred backdrop ─────────────── */
 function dpCredForm(){
-  DP.cf = {name:'', proto:'SSH', user:'', pass:'', key:'', phrase:'', cli:false, ctp:'', ecmd:'', euser:'', epass:'', epp:'', eprompt:'', cmc:'', cpass:'', vrf:'', showPw:false, err:{}, tried:false};
+  const snmp = !!(DP.f && dpCatOf(DP.f.type) === 'Network');
+  DP.cf = {snmp, name:'', proto:snmp ? 'SNMP V1/V2c' : 'SSH', ver:'', comm:'', wcomm:'', secUser:'', secLvl:'', authProto:'', authPass:'', privProto:'', privPass:'', user:'', pass:'', key:'', phrase:'', cli:false, ctp:'', ecmd:'', euser:'', epass:'', epp:'', eprompt:'', cmc:'', cpass:'', vrf:'', showPw:false, err:{}, tried:false};
   dpCfPaint(true);
 }
 function dpCfPaint(open){
   const C = DP.cf, E = C.err;
   const fi = (k, lab, req, inner) => `<div class="dpfi${E[k]?' err':''}" id="dpcf-${k}"><span class="dplab${req?' req':''}">${lab}</span>${inner}</div>`;
   const inp = (k, ph, type) => `<input class="dpin" type="${type||'text'}" placeholder="${dpEsc(ph||'')}" value="${dpEsc(C[k])}" oninput="dpCfIn('${k}',this.value)">`;
+  const sel = (k, items) => `<div class="dpsel" onclick="dpCfPickOpt(event,'${k}',${dpEsc(JSON.stringify(items))})"><span class="v${C[k]?'':' ph'}">${C[k] || 'Select'}</span>${stcSvg('chevron-down','car')}</div>`;
+  const pwf = k => `<div class="dpnot"><input class="dpin" type="${C.showPw?'text':'password'}" value="${dpEsc(C[k])}" oninput="dpCfIn('${k}',this.value)"><button type="button" class="stcib" data-tip="Reset" onclick="dpCfIn('${k}','');dpCfPaint()">${stcSvg('lock-alt')}</button><button type="button" class="stcib" data-tip="${C.showPw?'Hide':'Show'}" onclick="DP.cf.showPw=!DP.cf.showPw;dpCfPaint()">${stcSvg('eye')}</button></div>`;
+  const v3 = C.proto === 'SNMP V3', lv = C.secLvl;
+  const snmpRows = v3 ? `<div class="dpfr">${fi('secUser', 'Security User Name', 1, inp('secUser', ''))}${fi('secLvl', 'Security Level', 1, sel('secLvl', ['No Authentication No Privacy','Authentication No Privacy','Authentication Privacy']))}</div>
+    ${lv && lv !== 'No Authentication No Privacy' ? `<div class="dpfr">${fi('authProto', 'Authentication Protocol', 1, sel('authProto', ['MD5','SHA','SHA224','SHA256','SHA384','SHA512']))}${fi('authPass', 'Authentication Password', 1, pwf('authPass'))}</div>` : ''}
+    ${lv === 'Authentication Privacy' ? `<div class="dpfr">${fi('privProto', 'Privacy Protocol', 1, sel('privProto', ['DES','AES','AES192C','AES192','AES256C','AES256']))}${fi('privPass', 'Private Password', 1, pwf('privPass'))}</div>` : ''}`
+    : `<div class="dpfr">${fi('ver', 'Version', 1, sel('ver', ['v1','v2c']))}${fi('comm', 'Community', 1, pwf('comm'))}</div>
+    <div class="dpfr">${fi('wcomm', 'Write Community', 0, pwf('wcomm'))}</div>`;
   const body = `<div class="dpsch">
-    <div class="dpfr">${fi('name', 'Credential Profile Name', 1, inp('name', 'Must be unique'))}${fi('proto', 'Protocol', 1, `<div class="dpsel dis"><span class="v">SSH</span>${stcSvg('chevron-down','car')}</div>`)}</div>
+    <div class="dpfr">${fi('name', 'Credential Profile Name', 1, inp('name', 'Must be unique'))}${fi('proto', 'Protocol', 1, C.snmp ? sel('proto', ['SNMP V1/V2c','SNMP V3']) : `<div class="dpsel dis"><span class="v">SSH</span>${stcSvg('chevron-down','car')}</div>`)}</div>
+    ${C.snmp ? snmpRows : `
     <div class="dpfr">${fi('user', 'User Name', 1, inp('user', 'User Name'))}${fi('pass', 'Password', 0, `<div class="dpnot"><input class="dpin" type="${C.showPw?'text':'password'}" placeholder="Password" value="${dpEsc(C.pass)}" oninput="dpCfIn('pass',this.value)"><button type="button" class="stcib" data-tip="Reset" onclick="dpCfIn('pass','');dpCfPaint()">${stcSvg('lock-alt')}</button><button type="button" class="stcib" data-tip="${C.showPw?'Hide':'Show'}" onclick="DP.cf.showPw=!DP.cf.showPw;dpCfPaint()">${stcSvg('eye')}</button></div>`)}</div>
     <div class="dpfr">${fi('key', 'SSH Key', 0, `<textarea class="dpin" placeholder="Paste the private key" oninput="dpCfIn('key',this.value)">${dpEsc(C.key)}</textarea>`)}${fi('phrase', 'Passphrase', 0, inp('phrase', 'Passphrase', 'password'))}</div>
     <label class="dpck" style="margin:2px 0 14px"><span class="stcck${C.cli?' on':''}" onclick="DP.cf.cli=!DP.cf.cli;dpCfPaint()">${stcSvg('check')}</span>Cli options</label>
@@ -45075,17 +45085,26 @@ function dpCfPaint(open){
       <div class="dpfr">${fi('euser', 'Enable User Name', 0, inp('euser', ''))}${fi('epass', 'Enable Password', 0, inp('epass', '', 'password'))}</div>
       <div class="dpfr">${fi('epp', 'Enable Password Prompt Pattern', 0, inp('epp', 'e.g. Password:')).replace('</span>', `<span class="dpinfo" data-tip="The prompt the device prints before it asks for the enable password">${stcSvg('info-circle')}</span></span>`)}${fi('eprompt', 'Enable Prompt', 1, inp('eprompt', 'e.g. #'))}</div>
       <div class="dpfr">${fi('cmc', 'Config Mode Command', 0, inp('cmc', 'configure terminal'))}${fi('cpass', 'Config Password', 0, inp('cpass', '', 'password'))}</div>
-      <div class="dpfr">${fi('vrf', 'VRF Name', 0, inp('vrf', ''))}</div>` : ''}
+      <div class="dpfr">${fi('vrf', 'VRF Name', 0, inp('vrf', ''))}</div>` : ''}`}
     <div class="dphmore">For more information: <a href="https://docs.motadata.com/observeops-docs/Adding%20and%20Managing%20Devices/credential-profile/" target="_blank" rel="noopener noreferrer">Credential Profile${stcSvg('external-link')}</a></div></div>`;
   const foot = `<span class="mand"><b>*</b> fields are mandatory</span><button class="stbtn" onclick="dpCredForm()">Reset</button><button class="stbtn" onclick="dpCfTest()">Test</button><button class="stbtn pri" onclick="dpCfSubmit()">Create Credentials Profile</button>`;
   if (open) stcDrOpen('Create Credential Profile', body, foot); else { document.getElementById('stcDrB').innerHTML = body; }
 }
 function dpCfIn(k, v){ const C = DP.cf; C[k] = v; if (C.tried){ dpCfValidate(); const el = document.getElementById('dpcf-' + k); if (el) el.classList.toggle('err', !!C.err[k]); } }
 function dpCfPick(ev){ stcPick(ev.currentTarget, {items:['SCP','SFTP','TFTP','FTP'].map(t => ({k:t, t})), cur:DP.cf.ctp, search:false, onPick:v => { DP.cf.ctp = v; dpCfPaint(); }, matchWidth:true}); }
+function dpCfPickOpt(ev, k, items){ stcPick(ev.currentTarget, {items:items.map(t => ({k:t, t})), cur:DP.cf[k], search:false, onPick:v => { DP.cf[k] = v; if (k === 'proto'){ DP.cf.err = {}; DP.cf.tried = false; } dpCfPaint(); }, matchWidth:true}); }
 function dpCfValidate(){
   const C = DP.cf; C.err = {};
   const n = C.name.trim().toLowerCase();
   if (!n || DP.creds.some(c => c.n.toLowerCase() === n)) C.err.name = 1;
+  if (C.snmp){
+    if (C.proto === 'SNMP V3'){
+      if (!C.secUser.trim()) C.err.secUser = 1; if (!C.secLvl) C.err.secLvl = 1;
+      if (C.secLvl && C.secLvl !== 'No Authentication No Privacy'){ if (!C.authProto) C.err.authProto = 1; if (!C.authPass) C.err.authPass = 1; }
+      if (C.secLvl === 'Authentication Privacy'){ if (!C.privProto) C.err.privProto = 1; if (!C.privPass) C.err.privPass = 1; }
+    } else { if (!C.ver) C.err.ver = 1; if (!C.comm) C.err.comm = 1; }
+    return !Object.keys(C.err).length;
+  }
   if (!C.user.trim()) C.err.user = 1;
   if (C.cli){ if (!C.ctp) C.err.ctp = 1; if (!C.eprompt.trim()) C.err.eprompt = 1; }
   return !Object.keys(C.err).length;
@@ -45095,7 +45114,7 @@ function dpCfValidate(){
 function dpCfTest(){ const C = DP.cf; C.tried = true; if (!dpCfValidate()){ dpCfPaint(); return; } toast(`“${C.name.trim()}” is complete — the live Test connects to a device; this prototype does not`); }
 function dpCfSubmit(){
   const C = DP.cf; C.tried = true; if (!dpCfValidate()){ dpCfPaint(); return; }
-  const rec = {id: DP.creds.reduce((m, x) => Math.max(m, x.id), 0) + 1, n:C.name.trim(), p:'SSH', u:C.user.trim()};
+  const rec = {id: DP.creds.reduce((m, x) => Math.max(m, x.id), 0) + 1, n:C.name.trim(), p:C.snmp ? (C.proto === 'SNMP V3' ? 'SNMP v3' : 'SNMP ' + C.ver) : 'SSH', u:C.snmp ? (C.proto === 'SNMP V3' ? C.secUser.trim() : 'community') : C.user.trim()};
   DP.creds.push(rec);
   if (DP.f && Array.isArray(DP.f.v.cred) && !DP.f.v.cred.includes(rec.n)) DP.f.v.cred.push(rec.n);
   stcDrClose(); if (DP.f) dpRepaint(); toast(`Credential profile “${rec.n}” created and selected`);

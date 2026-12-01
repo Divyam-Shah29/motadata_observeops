@@ -8016,6 +8016,16 @@ html[data-theme="light"] .wcm .ctr{color:var(--text)}
 .cwcmprow{display:flex;flex-wrap:wrap;gap:16px 32px}
 .cwcmpf .k{font-size:12.8px;color:var(--neutral-light,var(--text-dim));margin-bottom:7px}
 .cwcmpp obs-radio,.cwcmpp obs-checkbox,.cwcmpp obs-banner{display:block}
+/* Single Value's sections space like Chart's (request, 1 Dec 2026): .cwcmpp is a flex column with a 16px gap, which ADDED to
+   .cwsech's own 20 / 12 margins - so the headings sit at Chart's 20 above / 12 below; Line Width and Points share a row; Granularity
+   takes one column at the field-label size, as in Chart */
+.cwcmpp > .cwsech{margin:4px 0 -4px}.cwcmpp > .cwsech.first{margin:0 0 -4px}
+.cwcmpp .cwcmpopt{margin-top:0}
+.cwcmpp .cwcmpopt .cwcmppt{grid-column:auto}
+.cwcmpp #cwCmpPsF.off{display:none}
+.cwcmpp .cwcmpopt .cwf > obs-switch{height:auto;display:inline-block}   /* hidden Point Size no longer holds an empty row under Line Width | Points */
+.cwcmpp > .cwcmpf:has(.cwcmpg){width:calc(50% - 8px);margin-top:-2px}
+.cwcmpp > .cwcmpf:has(.cwcmpg) > .k{font-size:11.5px;color:var(--text-dim);margin-bottom:6px}
 /* ⚠️ obs-date-time-picker draws its preset list as an absolute panel inside its own shadow root (no portal), so the
    settings pane's `overflow-y:auto` clipped it at the pane's foot — This Week / This Month / Custom were cut off. This
    panel used to be short enough never to scroll, so the pane let the list overhang permanently.
@@ -8511,7 +8521,8 @@ html[data-theme="light"] .mreai{--primary-button-bg:var(--ai);--primary-button-t
 .mdsw.mdswhl .mdsf{color:var(--sum-c,var(--neutral-light,var(--text-dim)))}
 .mdsw .mdsf.mdsfw{flex:0 0 auto;gap:7px;padding:8px 2px 0;font-size:11.5px;white-space:nowrap;min-width:0}
 .mdsfw .mdsfi{display:inline-grid;place-items:center;flex:0 0 auto}.mdsfw .mdsfi svg{width:11px;height:11px}
-.mdsfw .mdsft{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.mdsfw .mdsfu{flex:0 0 auto;margin-left:auto}
+.mdsfw .mdsft{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.mdsfw .mdsfu{flex:0 0 auto}
+.mdsfw .mdsfr{flex:0 0 auto;margin-left:auto}.mdsfw .mdsfr obs-icon{display:block}
 #cwModal.cwsum #cwSaveAdd{display:none}
 /* …in Free Text design 2's editor: the composer holds the TITLE, and the toolbar keeps what styles the summary - size, alignment,
    vertical alignment, background, font colour, padding. Bold / italic / underline, lists, link, image and Font style act on
@@ -9168,6 +9179,61 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cpldrb .cplsec h4{padding:0 0 4px;background:transparent;font-size:12px;font-weight:500;color:var(--neutral-light)}
 .cpldrb .cplsec h4.sub{font-size:12px;font-weight:500;color:var(--neutral-light)}
 .cpldrb .cplsec .b{padding:0;line-height:1.6}
+/* rule drawer Summary (1 Dec 2026): section titles as headings, Overview as a label | value grid, the command as a mono chip */
+.cpldrb .cplsec.cplrs{margin-bottom:20px}
+.cpldrb .cplsec.cplrs h4{padding:0 0 10px;font-size:14px;font-weight:700;color:var(--lh-title,var(--white))}
+.cplrkv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 16px;margin:0}
+.cplrkv dt{color:var(--neutral-light,var(--text-dim))}
+.cplrkv dd{margin:0;color:var(--text)}
+.cplcmd{display:inline-block;padding:2px 8px;border-radius:4px;background:var(--chip);color:var(--text);font:12px/1.5 'JetBrains Mono',monospace}
+.cplimp{display:block}
+.cplfbar{margin:0 0 10px}
+/* View more sits at the END of the third line (1 Dec 2026): the float trick — a spacer floats right for all but the last line,
+   and the button floats under it, so it lands at the line's right end with the ellipsis before it. View less follows the text. */
+.cplclamp{display:flex}
+.cplclamp .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.cplclamp .t::before{content:"";float:right;height:calc(100% - 1lh)}
+.cplmore,.cplless{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--primary-alt,var(--teal));cursor:pointer}
+.cplmore{float:right;clear:both;margin-left:8px}
+.cplless{display:none;margin-left:8px}
+.cplmore:hover,.cplless:hover{text-decoration:underline}
+.cplmore[hidden]{display:none}
+.cplclamp.open .t{display:block}
+.cplclamp.open .t::before,.cplclamp.open .cplmore{display:none}
+.cplclamp.open .cplless{display:inline}
+.cplcnt{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:var(--chip);font:500 11.5px/18px 'JetBrains Mono',monospace;color:var(--text);vertical-align:1px}
+.cpldrb .cplsec.cplrs h4.cplrh{display:flex;justify-content:space-between;align-items:baseline}
+.cpldrb .cplsec.cplrs h4.cplrh span{font-size:12.5px;font-weight:500;color:var(--neutral-light,var(--text-dim))}
+.cplrval{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px}
+.cplrval > span{flex:1;min-width:0}
+/* the remediation command: License Option 5's code box (label cell · mono value · copy cell, borderless on a text wash) */
+.cplcode{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;min-width:0;border-radius:var(--btn-radius,4px);overflow:hidden;
+  border:1px solid var(--border-color,var(--border));background:var(--page-background-color,var(--bg))}
+.cplcode .k{display:flex;align-items:center;padding:12px 16px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--page-text-color,var(--text));
+  border-right:1px solid var(--border-color,var(--border));background:var(--neutral-lightest,var(--chip))}
+.cplcode .v{display:block;align-self:center;min-width:0;padding:0 16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:13px/20px 'JetBrains Mono',ui-monospace,monospace;color:var(--page-text-color,var(--text))}
+.cplcode .cp{display:grid;place-items:center;padding:0 4px;border-left:1px solid var(--border-color,var(--border));color:var(--page-text-color,var(--text))}
+.cplseeimp{color:var(--teal);text-decoration:underline}
+.cplsec a.cplref,.cplref{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:4px;color:var(--text);text-decoration:none}
+.cplref + .cplref{margin-top:8px}
+.cplsec a.cplref:hover,.cplref:hover{background:var(--hover)}
+.cplref > obs-icon{flex:0 0 auto;margin-top:2px;color:var(--neutral-light,var(--text-dim))}
+.cplref .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cplref .t > span{color:var(--neutral-light,var(--text-dim));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cplrbox{border:1px solid var(--border);border-radius:4px}
+.cplctl2{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 16px}
+.cplctl2 + .cplctl2,.cpltg2 + .cpltg2{border-top:1px solid var(--border)}
+.cplctl2 .v{display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:var(--neutral-light,var(--text-dim))}
+.cplver{padding:1px 6px;border:1px solid var(--border);border-radius:4px;font:12px/1.5 'JetBrains Mono',monospace;color:var(--text)}
+.cplctl2 .d b{display:block;color:var(--lh-title,var(--white));font-weight:600}
+.cplctl2 .d p{margin:4px 0 0;color:var(--text)}
+.cpltg2{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:12px 16px}
+.cpltg2 span{color:var(--neutral-light,var(--text-dim));font-weight:500}
+.cpltg2 b{font-weight:500;color:var(--text)}
+.cplrkva{align-items:center}
+.cplrkva + .cplrkva{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.cplrpat{padding:8px 12px;border:1px solid var(--field-border-color,var(--border));border-radius:4px;background:var(--panel-2,transparent);color:var(--text);font:12.5px/1.5 'JetBrains Mono',monospace;overflow-wrap:anywhere}
 .cpldrb .cplkv{padding:4px 0}
 .cplmuted{color:var(--neutral-light);font-style:normal}
 .cplfl{display:block;font-size:12px;color:var(--neutral-light);margin-bottom:6px}
@@ -9195,6 +9261,13 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cplbr .st{flex:0 0 auto;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .cplbr .st .g{color:var(--secondary-green,var(--green))}
 .cplbr .st .bar{width:1px;height:14px;background:var(--neutral-light)}
+/* group status (1 Dec 2026, request): a progress bar + "N of M" passed, then the % as a tag in the rule rows' Pass / Fail column */
+.cplbr .st.stp{gap:10px}
+.cplbr .pbt{width:96px;height:6px;border-radius:3px;background:var(--progress-bar-bg,var(--track));overflow:hidden}
+.cplbr .pbt i{display:block;height:100%;border-radius:3px;background:var(--secondary-green,var(--green))}
+.cplbr .pbn{min-width:56px;color:var(--neutral-light,var(--text-dim))}
+.cplbr .pbn b{font-weight:600;color:var(--page-text-color,var(--text))}
+.cplbr .tgc{flex:0 0 60px;display:flex;justify-content:center}
 .cplbr svg.xx,.cplbr svg.okc{width:15px;height:15px;fill:currentColor}
 .cplbr svg.xx{color:var(--secondary-red,var(--red))}
 .cplbr svg.okc{color:var(--secondary-green,var(--green))}
@@ -9827,7 +9900,7 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cplfi.z span,.cplfi.z em{opacity:.6}
 .cplfi input{width:17px;height:17px;margin:0;accent-color:var(--teal);color-scheme:dark}
 html[data-theme="light"] .cplfi input{color-scheme:light}
-.cplfi i{width:16px;height:10px;border-radius:2px;background:var(--c)}
+.cplfi i{flex:0 0 3px;width:3px;height:14px;border-radius:2px;background:var(--c)} /* a thin bar, the table rows' own severity mark (1 Dec 2026) */
 .cplfi span{flex:1}
 .cplfi em{font-style:normal;color:var(--text-dim)}
 .cplmain{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;padding:12px 16px 0}
@@ -15613,7 +15686,7 @@ body:not(.dfstage) #dfTog,body:not(.dfstage) #dashFltRow{display:none!important}
   <div class="cmi wmtbx" id="wmEdit" onclick="wEditW()">Edit Widget</div>
   <div class="cmi" id="wmClone" onclick="wDuplicate()">Clone Widget</div>
   <!-- AI Summary only (30 Nov 2026): show / hide the widget each finding was read from - see wSumRefs -->
-  <div class="cmi" id="wmRefs" style="display:none" onclick="wSumRefs(event)">Data sources</div>
+  <div class="cmi" id="wmRefs" style="display:none" onclick="wSumRefs(event)">Reference</div>
   <div class="cmi wmtbx" id="wmFull" onclick="wFull()">Full Screen</div>
   <div class="cmi" id="wmShare" onclick="wShareW()">Share</div>
   <!-- live 8.2.7 shows this on data-bearing widgets (chart/grid) but NOT on Map -->
@@ -18921,7 +18994,7 @@ const CPL = (() => {
   R.forEach(r => { r.fails = devs.filter(d => d.st[r.i] === 'F').length; r.planeIx = CPL_TREE.findIndex(p => cplTreeRules(p).includes(r.i)); });
   return { R, devs };
 })();
-let CPLS = { facets:true, pdView:'4' /* Option 4 is the final design and opens by default (7 Oct 2026; was Option 3) */, scView:'1', dvView:'cards6' /* Option 6 is the final device-page design and opens by default (7 Oct 2026) */, pcView:'bars', tab:'Overview', polView:'grid', polOpen:false, polQ:'', devQ:'', grp:'Rules', q:'', page:0, per:50, f:{}, dr:null, drTab:0, drPage:0, drQ:'', plOpen:{} };
+let CPLS = { facets:true, pdView:'4' /* Option 4 is the final design and opens by default (7 Oct 2026; was Option 3) */, scView:'1', dvView:'cards6' /* Option 6 is the final device-page design and opens by default (7 Oct 2026) */, pcView:'g5', tab:'Overview', polView:'grid', polOpen:false, polQ:'', devQ:'', grp:'Rules', q:'', page:0, per:50, f:{}, dr:null, drTab:0, drPage:0, drQ:'', plOpen:{} };
 
 function cplInit(sub){
   const T = ['Overview','Policies','Explorer'];
@@ -18938,7 +19011,11 @@ function cplSevGo(sev){ CPLS.grp = 'Rules'; CPLS.f = { Evaluation:['Fail'], 'Rul
 /* Device Posture -> Explorer: a band dial opens Explorer grouped by Resources with that Asset severity ticked */
 function cplDevCont(d){ return (CPL_DEV_STREAK[d.n] || 0) >= CPL_STREAK_N; }
 /* Repeat failures (was "Continuously failed") -> Explorer › Resources with only those devices (request, 27 Nov 2026) */
-function cplContGo(){ CPLS.grp = 'Resources'; CPLS.f = { 'Scan history':['Repeat failures'] }; CPLS.q = ''; CPLS.page = 0; CPLS.facets = true; cplTab('Explorer'); }
+function cplContGo(){ CPLS.grp = 'Resources'; CPLS.f = { 'Scan history':['Failed devices'] }; CPLS.q = ''; CPLS.page = 0; CPLS.facets = true; cplTab('Explorer');
+  /* (1 Dec 2026, request) and the device drawer opens on top — the device with the longest fail streak first; the other
+     failing devices stay listed in Explorer behind it */
+  const D = CPL.devs.map((d, i) => [d, i]).filter(([d]) => cplDevCont(d)).sort((a, b) => (CPL_DEV_STREAK[b[0].n] || 0) - (CPL_DEV_STREAK[a[0].n] || 0));
+  if (D.length) setTimeout(() => cplDrOpen('res', D[0][1]), 0); }
 /* a resource row in Last Scan vs Previous Scan -> Explorer grouped by Resources, searched to that device, its drawer open */
 /* (27 Nov 2026) it lands as an APPLIED FILTER - the Resource facet ticked on that device, the search left empty, no drawer opened */
 function cplResGo(i){ const d = CPL.devs[i]; if (!d) return; CPLS.grp = 'Resources'; CPLS.f = { Resource:[d.n] }; CPLS.q = ''; CPLS.page = 0; CPLS.facets = true; cplTab('Explorer'); }
@@ -19012,6 +19089,7 @@ function cplPaint(){
   const pd = b.querySelector('#cplPdView'); if (pd){ pd.value = CPLS.pdView;
     pd.addEventListener('change', e => { const v = Array.isArray(e.detail) ? e.detail[0] : (e.detail != null ? e.detail : pd.value); if (v && v !== CPLS.pdView){ CPLS.pdView = v; cplPaint(); } }); }
   const bq = b.querySelector('#cplBrkQ'); if (bq){ const f = e => cplBrkQ(Array.isArray(e.detail) ? e.detail[0] : (e.detail != null && typeof e.detail !== 'object' ? e.detail : (bq.value || ''))); bq.addEventListener('input', f); bq.addEventListener('change', f); }
+  cplDvFBarBind(b);
   const dv = b.querySelector('#cplDvView'); if (dv){ dv.value = CPLS.dvView;
     dv.addEventListener('change', e => cplDvView(Array.isArray(e.detail) ? e.detail[0] : (e.detail != null ? e.detail : dv.value))); }
 }
@@ -19056,9 +19134,9 @@ function cplOvHTML(){
       const band = ['Secure','Moderate','Poor','Vulnerable'].map(b => { const n = D.filter(d => d.band === b).length;
         return `<div class="cplgw${n ? ' go' : ' z'}"${n ? ` role="button" tabindex="0" data-tip="Show the ${n} ${b} device${n > 1 ? 's' : ''} in Explorer" onclick="cplPostGo('${b}')" onkeydown="if(event.key==='Enter')cplPostGo('${b}')"` : ''}><obs-gauge class="cplgg" value="${n}" total="${N}" severity="${PB[b]}" role="img" aria-label="${b}: ${n} of ${N} devices"></obs-gauge><span>${b}</span></div>`; }).join('');
       const cf = D.filter(d => (CPL_DEV_STREAK[d.n] || 0) >= CPL_STREAK_N);
-      const cont = `<div class="cplgw cplgcf${cf.length ? ' go' : ' z'}"${cf.length ? ` role="button" tabindex="0" onclick="cplContGo()" onkeydown="if(event.key==='Enter')cplContGo()"` : ''} data-tip="${cf.length ? `Show the ${cf.length} repeat-failure devices in Explorer · ` + cplEsc(cf.map(d => `${d.n} · ${CPL_DEV_STREAK[d.n]} scans`).join(', ')) + ' · ' : ''}Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)"><obs-gauge class="cplgg" value="${cf.length}" total="${N}" severity="cf" style="--severity-cf:var(--chart-indigo,#8b5cf6)" role="img" aria-label="Repeat failures: ${cf.length} of ${N} devices"></obs-gauge><span>Repeat failures</span></div>`;
+      const cont = `<div class="cplgw cplgcf${cf.length ? ' go' : ' z'}"${cf.length ? ` role="button" tabindex="0" onclick="cplContGo()" onkeydown="if(event.key==='Enter')cplContGo()"` : ''} data-tip="${cf.length ? `Show the ${cf.length} failed devices in Explorer · ` + cplEsc(cf.map(d => `${d.n} · ${CPL_DEV_STREAK[d.n]} scans`).join(', ')) + ' · ' : ''}Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)"><obs-gauge class="cplgg" value="${cf.length}" total="${N}" severity="cf" style="--severity-cf:var(--chart-indigo,#8b5cf6)" role="img" aria-label="Failed devices: ${cf.length} of ${N} devices"></obs-gauge><span>Failed devices</span></div>`;
       return w('Device Posture', `<div class="cplgauges" title="">${band}<i class="cplgsep" aria-hidden="true"></i>${cont}</div>`, N); })()}
-    ${w('Last Scan vs Previous Scan', cplScanCmpHTML())}
+    ${w('Scan Status by Resource', cplScanCmpHTML())}
   </div>`;
 }
 /* ── Rule Assessment donut, in the product dashboard's donut style (6 Oct 2026: the "Metric Alert Overview" widget as
@@ -19176,7 +19254,10 @@ function cplPolListHTML(P, s, show){
   const leg = s.post.map(p => `<span><i style="background:var(${PSV[p[0]]})"></i>${p[0]} ${p[2]}</span>`).join('');
   if (CPLS.polView === 'list') return `<table class="cpltbl"><thead><tr><th style="width:26%">Policy</th><th style="width:14%">Type</th><th style="width:22%">Compliance</th><th style="width:12%">Devices</th><th style="width:26%">Last scan</th></tr></thead>
     <tbody><tr onclick="cplPolOpen()"><td class="nm" style="--c:${cplPctC(s.pct)}">${cplEsc(P.name)}</td><td><span class="cplpill">${P.type}</span></td>
-    <td><span class="cplcbar" style="--c:${cplPctC(s.pct)}"><span class="t"><i style="width:${s.pct}%"></i></span><b>${s.pct}%</b></span></td><td>${s.n}</td><td>${P.ago}</td></tr></tbody></table>`;
+    <td><span class="cplcbar" style="--c:${cplPctC(s.pct)}"><span class="t"><i style="width:${s.pct}%"></i></span><b>${s.pct}%</b></span></td><td>${s.n}</td><td>${P.ago}</td></tr>${
+    /* the three DEMO policies as rows too (1 Dec 2026, request) — the same canned CPL_PC_DEMO the card views show; inert */
+    CPL_PC_DEMO.map(x => { const q = x.P, t = x.s, e = !t.n; return `<tr class="cpldemo"><td class="nm" style="--c:${e ? 'var(--neutral-light)' : cplPctC(t.pct)}" title="${cplEsc(q.name)}">${cplEsc(q.name)}</td><td><span class="cplpill">${q.type}</span></td>
+    <td>${e ? '<span class="cplmuted">–</span>' : `<span class="cplcbar" style="--c:${cplPctC(t.pct)}"><span class="t"><i style="width:${t.pct}%"></i></span><b>${t.pct}%</b></span>`}</td><td>${e ? '–' : t.n.toLocaleString('en-US')}</td><td>${q.ago}</td></tr>`; }).join('')}</tbody></table>`;
   /* ⚠️ REVERTED to the original card on request (6 Oct 2026) — the obs-overview-card-shaped version (Benchmark, passed /
      failed checks, DS severity dots) was built and taken back out; its `.cplovc` CSS is kept, unreferenced. */
   /* the Gauges card also shows three DEMO cards after the real one (request, 27 Nov 2026) so the layout can be judged on
@@ -19232,7 +19313,7 @@ function cplPolCardBarsHTML(P, s){
         const seg = s.post.filter(p => p[2]).map(p => `<i style="width:${cplPct(p[2], s.n)}%;background:var(${PSV[p[0]]})" data-tip="${p[0]} · ${nf(p[2])} of ${nf(s.n)} devices · ${pc(p[2])}%"></i>`).join('');
         return `<div class="ps4"><div class="stk" role="img" aria-label="${s.post.map(p => `${p[0]} ${p[2]}`).join(', ')}">${seg}</div>
           <div class="lg">${s.post.map(p => `<span class="c${p[2] ? '' : ' z'}" data-tip="${nf(p[2])} of ${nf(s.n)} devices · ${pc(p[2])}%"><i style="background:var(${PSV[p[0]]})"></i>${p[0]}<b>${nf(p[2])}</b></span>`).join('')}</div>
-          <div class="rp${rep ? '' : ' z'}" data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)"><span class="k">Repeat failures</span><span class="of">${nf(rep)} of ${nf(s.n)} devices</span><b>${nf(rep)}</b></div></div>`; })()
+          <div class="rp${rep ? '' : ' z'}" data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)"><span class="k">Failed devices</span><span class="of">${nf(rep)} of ${nf(s.n)} devices</span><b>${nf(rep)}</b></div></div>`; })()
     : s.post.map(p => `<div class="c${p[2] ? '' : ' z'}"><span class="k"><i style="background:var(${PSV[p[0]]})"></i>${p[0]}</span><b>${nf(p[2])}</b></div>`).join('');
   /* OPTION 4 (30 Nov 2026, request): no "85 rules", no Compliance block (label · % · band tag · bar); Pass | Fail sits at the
      header's top right and the type tags move under the name. The Bars card (o4 false) is unchanged. */
@@ -19291,7 +19372,7 @@ function cplPolCardDevHTML(P, s, v){
   return `<div class="cplcards"><div class="cplpc cplpb cplpd${v === 'n3' ? ' o3' : ''}" onclick="cplPolOpen()" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
     ${hd}${body}${ft}</div></div>`;
 }
-const CPL_PC_VIEWS = JSON.stringify([{ value:'bars', label:'Bars' }, { value:'gauges', label:'Gauges' }, /* 'overview' moved to the Module Work artifact (30 Nov 2026) - cplPolCardOvHTML stays for its stage */ { value:'bars2', label:'Option 4' }, { value:'g4', label:'Compact' }, { value:'g5', label:'Compact 2' }]).replace(/"/g, '&quot;');
+const CPL_PC_VIEWS = JSON.stringify([{ value:'g5', label:'Compact 2' }, { value:'bars', label:'Bars' }, { value:'gauges', label:'Gauges' }, /* 'overview' moved to the Module Work artifact (30 Nov 2026) - cplPolCardOvHTML stays for its stage */ { value:'bars2', label:'Option 4' }, { value:'g4', label:'Compact' }]).replace(/"/g, '&quot;');
 /* ⚠️ THE 'overview' CARD IS obs-overview-card's LAYOUT (DS v0.1.240, read off localhost:3000/overview-card, 6 Oct 2026 —
    its shadow CSS copied, not guessed). The ELEMENT is not in the vendored 0.1.166 bundle, so it is rebuilt from the parts
    that bundle has (obs-severity, obs-tag) on the card's own frame and classes:
@@ -19338,15 +19419,17 @@ function cplPolCardGaugesHTML(P, s, bare){
      "N of 3" under its band name, zero bands dimmed, so the four read as a set rather than four loose rings. */
   /* demo cards (27 Nov 2026) pass their own rule counts in s.rp / s.rf; the real policy reads them off CPL.R */
   const R = CPL.R, rp = s.rp != null ? s.rp : R.filter(r => !r.fails).length, rf = s.rf != null ? s.rf : R.length - rp, band = CPL_POST.find(b => s.pct >= b[2])[0], nf = v => Number(v).toLocaleString('en-US');
+  /* counts are SHORT on the card (1 Dec 2026, request): 1,203 -> 1.2K, 18,734 -> 18.7K; the full figure is the hover tip */
+  const nk = v => { v = Number(v); if (v < 1000) return String(v); const k = v >= 1e6 ? [v / 1e6, 'M'] : [v / 1e3, 'K']; return (k[0] >= 100 ? Math.round(k[0]) : Math.round(k[0] * 10) / 10) + k[1]; };
   /* (27 Nov 2026, request) the posture dials became NAME + COUNT cells - a severity dot and the band name over its device
      count in the band's colour - and a fifth cell, Repeat failures (devices non-compliant in each of the last
      CPL_STREAK_N scans, demo history; violet, as on the Overview's Device Posture widget), after a hairline. */
   const rep = s.rep != null ? s.rep : CPL.devs.filter(cplDevCont).length;
-  const cell = (k, name, v, col) => `<div class="gc gcn${v ? '' : ' z'}" aria-label="${name}: ${v} of ${s.n} devices"><span class="gn"><i style="background:${col}"></i>${name}</span><b style="color:${s.n ? col : 'var(--neutral-light)'}">${s.n ? nf(v) : '–'}</b></div>`;   /* no devices scanned (30 Nov 2026): a dash, not a coloured 0 */
+  const cell = (k, name, v, col) => `<div class="gc gcn${v ? '' : ' z'}" aria-label="${name}: ${v} of ${s.n} devices"><span class="gn"><i style="background:${col}"></i>${name}</span><b style="color:${s.n ? col : 'var(--neutral-light)'}"${s.n && v >= 1000 ? ` data-tip="${nf(v)}"` : ''}>${s.n ? nk(v) : '–'}</b></div>`;   /* no devices scanned (30 Nov 2026): a dash, not a coloured 0 */
   const cells = s.post.map(p => cell(p[0], p[0], p[2], `var(--severity-${CPL_BAND_SEV[p[0]]})`)).join('')
-    + `<i class="gsep" aria-hidden="true"></i>` + cell('rep', 'Repeat failures', rep, 'var(--chart-indigo,#8b5cf6)').replace('class="gc gcn', `data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)" class="gc gcn gcr`);
+    + `<i class="gsep" aria-hidden="true"></i>` + cell('rep', 'Failed devices', rep, 'var(--chart-indigo,#8b5cf6)').replace('class="gc gcn', `data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)" class="gc gcn gcr`);
   /* g5 = Option 5, a copy of Option 4 (27 Nov 2026) with ONE change: the posture row is Option 1's - each count large under its name */
-  const g4 = CPLS.pcView === 'g4' || CPLS.pcView === 'g5', pf = rp + rf ? `<span class="rr" aria-label="${nf(rp)} rules passed, ${nf(rf)} failed"><span><b class="ok">${nf(rp)}</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b class="bad">${nf(rf)}</b> Fail</span></span>` : '<span class="rr rrnd" aria-label="No results yet"><span><b>–</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b>–</b> Fail</span></span>';   /* no data (30 Nov 2026, request): "– Pass | – Fail", not a blank corner */
+  const g4 = CPLS.pcView === 'g4' || CPLS.pcView === 'g5', pf = rp + rf ? `<span class="rr" aria-label="${nf(rp)} rules passed, ${nf(rf)} failed"><span><b class="ok"${rp >= 1000 ? ` data-tip="${nf(rp)}"` : ''}>${nk(rp)}</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b class="bad"${rf >= 1000 ? ` data-tip="${nf(rf)}"` : ''}>${nk(rf)}</b> Fail</span></span>` : '<span class="rr rrnd" aria-label="No results yet"><span><b>–</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b>–</b> Fail</span></span>';   /* no data (30 Nov 2026, request): "– Pass | – Fail", not a blank corner */
   return `${bare ? '' : '<div class="cplcards">'}<div class="cplpc cplpb cplpg2${CPLS.pcView === 'g4' ? ' pcmin' : ''}${CPLS.pcView === 'g5' ? ' pc5' : ''}${P.demo ? ' demo' : ''}" onclick="${P.demo ? '' : 'cplPolOpen()'}" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
     <div class="hd"><span class="ic">${cplSvg('net')}</span><div class="ttl"><b data-tip="${cplEsc(P.name)}">${cplEsc(P.name)}</b>${CPLS.pcView === 'g5' ? `<span class="tg"><obs-tag>${P.type}</obs-tag>${P.more.length ? `<obs-tag data-tip="${cplEsc(P.more.join(', '))}">+${P.more.length}</obs-tag>` : ''}</span>` : ''}</div><span class="sp"></span>
       ${g4 ? pf : `<obs-tag>${P.type}</obs-tag>${P.more.length ? `<obs-tag data-tip="${cplEsc(P.more.join(', '))}">+${P.more.length}</obs-tag>` : ''}`}</div>
@@ -19388,9 +19471,10 @@ function cplPolDevHTML(){
         <div class="t"><b>${n}</b><span>Total</span></div>
         <div class="pf"><div><span class="ok">Pass</span><b class="ok">${d.pass}</b></div><div><span class="bad">Fail</span><b class="bad">${d.fail}</b></div></div></div></div></obs-widget-card>
       <obs-widget-card static title="Failed Rule by Severity"><div class="cplovb cplsevc" role="group" aria-label="Failed rules by severity">${sevc.join('')}</div></obs-widget-card></div>`}
-    ${CPLS.dvF ? `<obs-toolbar class="cplbrktb"><span slot="start">${cplDvFChip(d)}</span></obs-toolbar>` /* a severity filter's chip sits in this row ABOVE the table, not in its title (30 Nov 2026) */ : `<obs-toolbar class="cplbrktb">${`<obs-input slot="start" id="cplBrkQ" class="cplbrkq" type="search" block allow-clear placeholder="Search rules" aria-label="Search rules" value="${cplEsc(CPLS.brkQ || '')}"></obs-input>`}${`<obs-button id="cplBrkAll" squared variant="neutral-lighter" data-tip="${cplBrkAllOpen() ? 'Collapse all' : 'Expand all'}" aria-label="${cplBrkAllOpen() ? 'Collapse all' : 'Expand all'}" onclick="dsTap(this)&&cplBrkToggleAll()"${(CPLS.brkQ || '').trim() ? ' disabled' : ''}>${cplBrkIc(cplBrkAllOpen())}</obs-button>`}</obs-toolbar>`}
+    ${`<obs-toolbar class="cplbrktb">${`<obs-input slot="start" id="cplBrkQ" class="cplbrkq" type="search" block allow-clear placeholder="Search rules" aria-label="Search rules" value="${cplEsc(CPLS.brkQ || '')}"></obs-input>`}${`<obs-button id="cplBrkAll" squared variant="neutral-lighter" data-tip="${cplBrkAllOpen() ? 'Collapse all' : 'Expand all'}" aria-label="${cplBrkAllOpen() ? 'Collapse all' : 'Expand all'}" onclick="dsTap(this)&&cplBrkToggleAll()"${(CPLS.brkQ || '').trim() || CPLS.dvF ? ' disabled' : ''}>${cplBrkIc(cplBrkAllOpen())}</obs-button>`}</obs-toolbar>`}
+    ${CPLS.dvF ? `<div class="cplfbar">${cplDvFBarHTML()}</div>` : ''}
     <div class="cplbrkw tbl"><div class="cplbrkh"><span>Compliance Breakdown</span><span class="sp"></span>${CPLS.dvF ? '' : ''}<span class="cplbrks">Status</span></div>
-      <div class="cplbrk">${CPLS.dvF ? cplDvFList(d) : cplBrkBodyHTML(d)}</div></div></div>`;
+      <div class="cplbrk">${cplBrkBodyHTML(d)}</div></div></div>`;
 }
 /* ⚠️ THE DEVICE HEADER HAS TWO VISUALIZATIONS (request, 6 Oct 2026: "add other visualization option for this widget
    using the design system"). `CPLS.dvView` picks: 'tiles' = the cplTile KPI cards + the severity bars; 'gauges' = the DS's
@@ -19492,8 +19576,25 @@ function cplDvF(k, v){ const f = CPLS.dvF, same = f && f.k === k && f.v === v; C
 function cplRulePaths(){ if (cplRulePaths.m) return cplRulePaths.m; const m = {};
   const walk = (n, path) => { if (typeof n === 'number'){ m[n] = path; return; } n.kids.forEach((k, j) => walk(k, path + '.' + (j + 1))); };
   CPL_TREE.forEach((p, k) => walk(p, String(k + 1))); return (cplRulePaths.m = m); }
-function cplDvFRules(d){ const f = CPLS.dvF, R = CPL.R;
-  return R.filter(r => f.k === 'pass' ? d.st[r.i] === 'P' : f.k === 'fail' ? d.st[r.i] === 'F' : r.sev === f.v && d.st[r.i] === 'F'); }
+function cplDvFRules(d){ const f = CPLS.dvF, R = CPL.R, q = String(CPLS.brkQ || '').trim().toLowerCase();
+  return R.filter(r => (f.k === 'pass' ? d.st[r.i] === 'P' : f.k === 'fail' ? d.st[r.i] === 'F' : r.sev === f.v && d.st[r.i] === 'F') && (!q || r.n.toLowerCase().includes(q))); }
+/* the card filter as the DS filter bar (obs-filters kind="bar", quick filters Result + Severity), mapped both ways onto
+   CPLS.dvF: a severity card = Result Fail + Severity <level>; Passed / Failed cards = Result only. */
+const CPL_FB_SEV = ['Critical','High','Medium','Low','Info'];
+function cplDvFBarHTML(){ const f = CPLS.dvF, j = o => JSON.stringify(o).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+  const fields = [{ key:'result', label:'Result', type:'enum', values:['Pass','Fail'] }, { key:'severity', label:'Severity', type:'enum', values:CPL_FB_SEV }];
+  /* the component's enum operator key is 'is' with an ARRAY value (read out of the bundle); '=' renders a pill with no value */
+  const value = f.k === 'pass' ? [{ field:'result', operator:'is', value:['Pass'] }] : f.k === 'fail' ? [{ field:'result', operator:'is', value:['Fail'] }]
+    : [{ field:'result', operator:'is', value:['Fail'] }, { field:'severity', operator:'is', value:[f.v] }];
+  return `<obs-filters kind="bar" id="cplFBar" aria-label="Filter rules" fields="${j(fields)}" value="${j(value)}" quick-filters="${j(['result','severity'])}"></obs-filters>`; }
+function cplDvFBarBind(root){ const el = root.querySelector('#cplFBar'); if (!el) return;
+  el.addEventListener('change', e => { let dt = e.detail; if (Array.isArray(dt) && dt.length === 1 && dt[0] && !Array.isArray(dt[0]) && dt[0].conditions) dt = dt[0];
+    const conds = Array.isArray(dt) ? (Array.isArray(dt[0]) ? dt[0] : dt) : (dt && dt.conditions) || [];
+    const pick = k => { const c = conds.find(c => (c.field || c.operand) === k); if (!c) return null; const v = Array.isArray(c.value) ? c.value[0] : String(c.value || '').split(',')[0]; return v || null; };
+    const sev = pick('severity'), res = pick('result');
+    const next = sev ? { k:'sev', v:sev } : res === 'Pass' ? { k:'pass' } : res === 'Fail' ? { k:'fail' } : null;
+    if (JSON.stringify(next) === JSON.stringify(CPLS.dvF)) return;
+    CPLS.dvF = next; cplPaint(); }); }
 function cplDvFName(){ const f = CPLS.dvF; return f.k === 'pass' ? 'Passed rules' : f.k === 'fail' ? 'Failed rules' : 'Failed ' + f.v + ' rules'; }
 function cplDvFChip(d){ return `<button class="cplchip on cpldvfc" type="button" onclick="CPLS.dvF=null;cplPaint()" data-tip="Clear the filter">${cplDvFName()} · ${cplDvFRules(d).length} <span aria-hidden="true">✕</span></button>`; }
 function cplDvFList(d){ const L = cplDvFRules(d), P = cplRulePaths();
@@ -19638,7 +19739,7 @@ function cplFacetDefs(){
     ['Rule severity', Object.keys(CPL_SEV).map(s => [s, CPL_SEV[s], R.filter(r => r.sev === s).length])]];
   return [['Resource', D.map(d => [d.n, null, 1])], ['Policy', [[P, null, D.length]]], ['Type', [['Router', null, D.length]]],
     ['Asset severity', CPL_POST.map(b => [b[0], b[1], D.filter(d => d.band === b[0]).length])],
-    ['Scan history', [['Repeat failures', null, D.filter(cplDevCont).length]]]];   /* devices failed in each of the last CPL_STREAK_N scans (demo history) */
+    ['Scan history', [['Failed devices', null, D.filter(cplDevCont).length]]]];   /* devices failed in each of the last CPL_STREAK_N scans (demo history) */
 }
 function cplRows(){
   const f = CPLS.f, q = CPLS.q.toLowerCase(), on = g => f[g] && f[g].length;
@@ -19710,7 +19811,7 @@ function cplPgHTML(p, pages, N, per, v, re, onper){
 }
 
 /* ── drawers: a rule (Summary · Audit · References · Controls · Tags) or a resource (Rules · Policy · Details) ── */
-function cplDrOpen(kind, i){ CPLS.dr = { kind, i }; CPLS.drTab = 0; CPLS.drPage = 0; CPLS.drQ = ''; cplDrPaint();
+function cplDrOpen(kind, i){ CPLS.dr = { kind, i }; CPLS.drTab = 0; CPLS.drPage = 0; CPLS.drQ = ''; CPLS.drBrkQ = ''; cplDrPaint();
   document.getElementById('cplScrim').classList.add('on'); document.getElementById('cplDr').classList.add('on'); }
 function cplDrClose(){ CPLS.dr = null; document.getElementById('cplScrim').classList.remove('on'); document.getElementById('cplDr').classList.remove('on'); }
 function cplDrTab(t){ CPLS.drTab = t; CPLS.drPage = 0; CPLS.drQ = ''; cplDrPaint(); }
@@ -19742,7 +19843,15 @@ function cplDrPaint(){
   const tb = document.getElementById('cplDrTabs');
   tb.addEventListener('change', e => { let k = e.detail; if (Array.isArray(k)) k = k[0]; if (k && typeof k === 'object') k = k.key != null ? k.key : k.value;
     if (k != null && +k !== CPLS.drTab) cplDrTab(+k); });
+  cplClampFit();
+  const dq = document.getElementById('cplDrBrkQ'); if (dq){ const f = e => { CPLS.drBrkQ = String(Array.isArray(e.detail) ? e.detail[0] : (e.detail != null && typeof e.detail !== 'object' ? e.detail : (dq.value || '')) || ''); cplDrBrkPaint(); }; dq.addEventListener('input', f); dq.addEventListener('change', f); }
 }
+/* Impact clamps to 4 lines (1 Dec 2026, request) with View more / View less at the end — the button only appears when the
+   text actually overflows, so a short Impact carries none. Measured a tick after paint (obs-banner slots the text in). */
+function cplClampFit(){ setTimeout(() => document.querySelectorAll('#cplDr .cplclamp').forEach(c => {
+  const t = c.querySelector('.t'), b = c.querySelector('.cplmore'); if (!t || !b || c.classList.contains('open')) return;
+  b.hidden = !(t.scrollHeight > t.clientHeight + 1); }), 0); }
+function cplMoreTog(b){ b.closest('.cplclamp').classList.toggle('open'); }
 /* the drawer head in the product's monitor-panel shape (6 Oct 2026, the monitor detail drawer as the reference): an icon tile,
    a severity dot (obs-severity), the bold name with a muted `| a | b` trail on the same line, a row of obs-tag below, close
    at the right. One builder for the rule and the resource drawers so the two cannot drift. */
@@ -19769,11 +19878,11 @@ function cplTreeHTML(d, ns, repaint, planeFill, q){
       /* TABLE VIEW (planeFill = the device page, 30 Nov 2026): no Pass / Fail tag - the two icons sit under the header's
          "Previous → Recent scan" columns and carry the result */
       return `<div class="cplbr rule" style="--dp:${depth};--c:${CPL_SEV[r.sev]}" onclick="cplDrOpen('rule',${n})"><span class="nmr"><b>${path}</b> ${cplEsc(r.n)}</span>
-        <span class="hist" title="Previous → current result" aria-label="Previous ${p ? 'pass' : 'fail'}, recent scan ${p ? 'pass' : 'fail'}">${cplSvg(p ? 'ok' : 'xc', p ? 'okc' : 'xx')}${cplSvg('arr', 'ar')}${cplSvg(p ? 'ok' : 'xc', p ? 'okc' : 'xx')}</span>
-        <obs-tag variant="${p ? 'tag-green' : 'tag-red'}">${p ? 'Pass' : 'Fail'}</obs-tag></div>`; }
+        <span class="hist" data-tip="Previous scan: ${p ? 'Pass' : 'Fail'} → Recent scan: ${p ? 'Pass' : 'Fail'}" aria-label="Previous ${p ? 'pass' : 'fail'}, recent scan ${p ? 'pass' : 'fail'}">${cplSvg(p ? 'ok' : 'xc', p ? 'okc' : 'xx')}${cplSvg('arr', 'ar')}${cplSvg(p ? 'ok' : 'xc', p ? 'okc' : 'xx')}</span>
+        <span class="tgc"><obs-tag variant="${p ? 'tag-green' : 'tag-red'}" data-tip="${p ? 'This rule passed in the recent scan' : 'This rule failed in the recent scan'}">${p ? 'Pass' : 'Fail'}</obs-tag></span></div>`; }
     const ix = cplTreeRules(n), pass = ix.filter(ok).length, pct = Math.round(cplPct(pass, ix.length)), key = ns + ':' + path, open = q ? true : !!CPLS.plOpen[key], whole = all || (q && n.g.toLowerCase().includes(q));
     return `<div class="cplbr grp${open ? ' open' : ''}${planeFill && depth === 0 ? ' plane' : ''}" style="--dp:${depth}" onclick="CPLS.plOpen['${key}']=!CPLS.plOpen['${key}'];${repaint}">${cplSvg('chev', 'cv')}<span class="nmr"><b>${path}</b> ${cplEsc(n.g)}</span>
-        <span class="st"><span class="g">${pass}</span> /${ix.length} passed rule <i class="bar"></i> ${pct}% ${cplSvg(pass === ix.length ? 'ok' : 'xc', pass === ix.length ? 'okc' : 'xx')}</span></div>` +
+        <span class="st stp" data-tip="${pass} of ${ix.length} rules passed (${pct}%) · ${ix.length - pass} failed"><span class="pbt"><i style="width:${pct}%"></i></span><span class="pbn"><b>${pass}</b> of ${ix.length}</span></span><span class="tgc"><obs-tag variant="${pass === ix.length ? 'tag-green' : 'tag-red'}">${pct}%</obs-tag></span></div>` +
       (open ? n.kids.map((k, j) => node(k, path + '.' + (j + 1), depth + 1, whole)).join('') : '');
   };
   /* on the device page (planeFill) an OPEN plane and its rows share one light border (30 Nov 2026, request), so where an
@@ -19790,7 +19899,7 @@ const CPL_BRK_IC = { ex:'m7 15l5 5l5-5M7 9l5-5l5 5', co:'m7 20l5-5l5 5M7 4l5 5l5
 function cplBrkIc(on){ return `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${CPL_BRK_IC[on ? 'co' : 'ex']}"/></svg>`; }
 function cplBrkAllOpen(){ return cplBrkKeys().every(k => CPLS.plOpen[k]); }
 function cplBrkToggleAll(){ const on = !cplBrkAllOpen(); cplBrkKeys().forEach(k => { CPLS.plOpen[k] = on; }); cplBrkPaint(); }
-function cplBrkBodyHTML(d){ const h = cplTreeHTML(d, 'pg' + CPLS.polDev, 'cplBrkPaint()', true, CPLS.brkQ);
+function cplBrkBodyHTML(d){ if (CPLS.dvF) return cplDvFList(d); const h = cplTreeHTML(d, 'pg' + CPLS.polDev, 'cplBrkPaint()', true, CPLS.brkQ);
   return h || `<div class="cplemp"><obs-icon name="search" size="24"></obs-icon><b>No rules match</b><span>Try a different search.</span></div>`; }
 /* repaints the tree and the button only - never the header - so the search field keeps its focus and caret */
 function cplBrkPaint(){ const d = cplPgDevs()[CPLS.polDev], el = document.querySelector('#cplPolDet .cplbrk'); if (!d || !el) return; el.innerHTML = cplBrkBodyHTML(d);
@@ -19807,22 +19916,72 @@ function cplRuleTab(r, t){
   if (!x) return cplSec('Not harvested', 'The live drawer’s text for this rule was not captured.');
   if (t === 'Summary'){
     const q = CPLS.drQ.toLowerCase(), rows = CPL.devs.filter(d => !q || d.n.includes(q)).map(d => [d, d.st[r.i] === 'P']);
-    return (x.d ? cplSec('Description', cplEsc(x.d)) : '') + (x.r ? cplSec('Rationale', cplEsc(x.r)) : '') + (x.im ? cplSec('Impact', cplEsc(x.im)) : '') +
-      (x.exp ? cplSec('Default Value', cplEsc(x.exp)) : '') +
-      `<div class="cplsec"><h4>Assessed resources</h4><div class="b">
+    /* Overview (1 Dec 2026, request): the rule's short facts as one label | value block — Command (the quoted command in the
+       rule name, else the audit value), Description, Default value — then Rationale as prose, then Impact as a DS warning
+       banner, since it is the one part that says what applying the rule will break. */
+    /* Command (back on request, 1 Dec 2026, later): a bordered mono chip; the quoted command in the rule name, else the audit value */
+    const cmd = (/'([^']+)'/.exec(r.n || '') || [])[1] || x.aud || '';
+    const kv = [cmd ? ['Command', `<code class="cplver">${cplEsc(cmd)}</code>`] : null, x.d ? ['Description', `<span class="cplclamp"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(x.d)}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span>`] : null, x.exp ? ['Default value', cplEsc(x.exp)] : null].filter(Boolean);
+    return (kv.length ? `<div class="cplsec cplrs"><h4>Overview</h4><div class="b"><dl class="cplrkv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div></div>` : '') +
+      (x.r ? `<div class="cplsec cplrs"><h4>Rationale</h4><div class="b"><span class="cplclamp"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(x.r)}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span></div></div>` : '') +
+      (x.im ? `<div class="cplsec cplrs"><div class="b"><obs-banner class="cplimp" variant="warning" title="Impact"><span class="cplclamp"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(x.im)}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span></obs-banner></div></div>` : '') +
+      `<div class="cplsec cplrs"><h4>Assessed resources</h4><div class="b">
       <div class="cpltb"><label class="cplsr" style="width:320px">${cplSvg('search')}<input type="text" placeholder="Search resources" value="${cplEsc(CPLS.drQ)}" oninput="CPLS.drQ=this.value;cplDrRows()"/></label></div>
       <table class="cpltbl"><thead><tr><th style="width:40%">Device</th><th style="width:20%">Type</th><th style="width:20%">Severity</th><th style="width:20%">Result status</th></tr></thead><tbody id="cplDrRows">${cplDrRuleRows(r, rows)}</tbody></table></div></div>`;
   }
-  if (t === 'Audit') return `<div class="cplsec"><div class="b">${x.aud ? `<span class="cplfl">Value</span><div class="cplro cplmono">${cplEsc(x.aud)}</div>` : '<span class="cplmuted">No audit command on this rule.</span>'}</div></div>` +
-    ((x.cond || []).length ? `<div class="cplsec"><h4 class="sub">Rule Condition</h4><div class="b">${x.cond.map(c => `<div class="cplrc">
-      <label><span class="cplfl">Result Pattern</span><span class="cplro cplmono" title="${cplEsc(c[0])}">${cplEsc(c[0])}</span></label>
-      <label><span class="cplfl">Occurrence</span><span class="cplro">${c[1] === '-1' ? 'Any' : cplEsc(c[1])}</span></label>
-      <label><span class="cplfl">Condition</span><span class="cplro">${cplEsc(c[2])}</span></label></div>`).join('')}</div></div>` : '') +
-    (x.chk ? `<div class="cplsec"><div class="b"><span class="cplmuted">Check type:</span> ${cplEsc(x.chk)}</div></div>` : '');
-  if (t === 'Remediation') return `<div class="cplsec"><div class="b cplmuted">The remediation steps for this rule were not captured from the live instance — the NCCM rule drawer carries them (a summary line plus a <b>Value</b> block with the configuration command).</div></div>`;
-  if (t === 'References') return `<div class="cplsec"><div class="b">${(x.refs || []).length ? x.refs.map(u => /^https?:\/\//.test(u) ? `<a href="${cplEsc(u)}" target="_blank" rel="noopener noreferrer">${cplEsc(u)}</a>` : cplEsc(u)).join('<br>') : '<span class="cplmuted">No references</span>'}</div></div>`;
-  if (t === 'Controls') return (x.ctl || []).length ? x.ctl.map(c => `<div class="cplctl"><div><span class="cplmuted">Controls Version:</span> <b class="cplmono">${cplEsc(c[0])}</b></div><h5>${cplEsc(c[1])}</h5><p>${cplEsc(c[2])}</p></div>`).join('') : '<div class="cplsec"><div class="b cplmuted">No control mappings</div></div>';
-  return `<ul class="cpltagr">${(x.tags || []).map(g => `<li>${cplEsc(g)}</li>`).join('') || '<li class="cplmuted">No tags</li>'}</ul>`;
+  /* Audit (1 Dec 2026, request): the Summary tab's shape — "Audit command" (the value, or a DS info banner when the rule has
+     none) and "Rule condition" as label | value rows: Check type · Result pattern (a mono field) · Condition · Occurrence.
+     Only the fields the rule already carries; nothing added. */
+  if (t === 'Audit'){
+    const cap = s => { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+    const conds = x.cond || [];
+    return (x.aud ? `<div class="cplsec cplrs"><h4>Audit command</h4><div class="b"><div class="cplrpat">${cplEsc(x.aud)}</div></div></div>` : '') +
+      ((conds.length || x.chk) ? `<div class="cplsec cplrs"><h4>Rule condition</h4><div class="b">${(conds.length ? conds : [null]).map((c, k) => `<dl class="cplrkv cplrkva">${
+        (k === 0 && x.chk ? `<dt>Check type</dt><dd>${cplEsc(cap(x.chk.toLowerCase()))}</dd>` : '') +
+        (c ? `<dt>Result pattern</dt><dd><div class="cplrpat" title="${cplEsc(c[0])}">${cplEsc(c[0])}</div></dd>
+        <dt>Condition</dt><dd>${cplEsc(cap(c[2]))}</dd>
+        <dt>Occurrence</dt><dd>${c[1] === '-1' ? 'Any' : cplEsc(c[1])}</dd>` : '')}</dl>`).join('')}</div></div>` : '');
+  }
+  /* Remediation / References / Controls / Tags (1 Dec 2026, request, four reference screenshots). ⚠️ Remediation text was never
+     harvested, so the fix is DERIVED from the rule's own condition: "contain X" → configure X; "not contain no X" → X;
+     "not contain X" → no X. "How to fix" says that in words; "Before you apply" is the first sentence of the rule's Impact. */
+  if (t === 'Remediation'){
+    const c = (x.cond || [])[0];
+    if (!c) return `<div class="cplsec cplrs"><div class="b"><obs-banner variant="info">No remediation command on this rule.</obs-banner></div></div>`;
+    const pat = c[0], neg = /not/i.test(c[2]);
+    const fix = !neg ? pat : (/^no\s+/i.test(pat) ? pat.replace(/^no\s+/i, '') : 'no ' + pat);
+    const how = `Configure the command below so the device config ${neg ? 'no longer contains' : 'contains'} <code class="cplcmd">${cplEsc(pat)}</code>.`;
+    const glob = /config/i.test(x.chk || '');
+    const first = x.im ? (String(x.im).match(/^.*?[.!?](\s|$)/) || [x.im])[0].trim() : '';
+    return `<div class="cplsec cplrs"><h4>How to fix</h4><div class="b">${how}</div></div>
+      <div class="cplsec cplrs"><h4 class="cplrh">Value${glob ? '<span>Run in global configuration mode</span>' : ''}</h4><div class="b">
+        <div class="cplcode"><span class="k">${glob ? 'hostname(config)#' : 'Command'}</span><span class="v" title="${cplEsc(fix)}">${cplEsc(fix)}</span>
+          <span class="cp"><obs-button variant="transparent" aria-label="Copy command" data-tip="Copy command" onclick="cplCopy(this,'${cplEsc(fix).replace(/'/g, '&#39;')}')"><obs-icon name="copy" size="16"></obs-icon></obs-button></span></div></div></div>` +
+      (first ? `<div class="cplsec cplrs"><div class="b"><obs-banner class="cplimp" variant="warning" title="Before you apply">${cplEsc(first)} <a href="#" class="cplseeimp" onclick="event.preventDefault();cplSeeImpact()">See impact</a></obs-banner></div></div>` : '');
+  }
+  if (t === 'References'){
+    const refs = x.refs || [];
+    return `<div class="cplsec cplrs"><h4>References <span class="cplcnt">${refs.length}</span></h4><div class="b">${refs.length ? refs.map(u => {
+      const web = /^https?:\/\//.test(u); let host = u; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch(e){}
+      return web ? `<a class="cplref" href="${cplEsc(u)}" target="_blank" rel="noopener noreferrer"><obs-icon name="file-alt" size="16"></obs-icon><span class="t"><b>${cplEsc(host)}</b><span title="${cplEsc(u)}">${cplEsc(u)}</span></span><obs-icon name="external-link" size="16"></obs-icon></a>`
+                 : `<div class="cplref"><obs-icon name="file-alt" size="16"></obs-icon><span class="t"><span>${cplEsc(u)}</span></span></div>`;
+    }).join('') : '<span class="cplmuted">No references</span>'}</div></div>`;
+  }
+  if (t === 'Controls'){
+    const cs = x.ctl || [];
+    return `<div class="cplsec cplrs"><h4>Mapped controls <span class="cplcnt">${cs.length}</span></h4><div class="b">${cs.length ? `<div class="cplrbox">${cs.map(c => `<div class="cplctl2">
+      <div class="v"><span>Controls version</span><code class="cplver">${cplEsc(c[0])}</code></div>
+      <div class="d"><b>${cplEsc(c[1])}</b><p>${cplEsc(c[2])}</p></div></div>`).join('')}</div>` : '<span class="cplmuted">No control mappings</span>'}</div></div>`;
+  }
+  const tg = (x.tags || []).map(g => { const k = String(g).indexOf(':'); return k < 0 ? ['', g] : [g.slice(0, k), g.slice(k + 1)]; });
+  const sc = s => s.split(' ').map((w, j) => j === 0 || /^[A-Z0-9-]+$/.test(w) ? w : w.toLowerCase()).join(' ');
+  return `<div class="cplsec cplrs"><h4>Tags <span class="cplcnt">${tg.length}</span></h4><div class="b">${tg.length ? `<div class="cplrbox">${tg.map(([k, v]) => `<div class="cpltg2"><span>${cplEsc(sc(k))}</span><b>${cplEsc(v)}</b></div>`).join('')}</div>` : '<span class="cplmuted">No tags</span>'}</div></div>`;
+}
+function cplSeeImpact(){ CPLS.drTab = 0; cplDrPaint(); setTimeout(() => { const el = document.querySelector('.cpldrb .cplimp'), sc = el && el.closest('.cpldrb'); if (el && sc) sc.scrollTop = el.offsetTop - 16; }, 30); }
+function cplCopy(btn, txt){
+  const ok = () => { const ic = btn.querySelector('obs-icon'); if (ic){ ic.setAttribute('name', 'check'); setTimeout(() => ic.setAttribute('name', 'copy'), 1200); } };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, ok);
+  else { const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch(e){} t.remove(); ok(); }
 }
 function cplDrRuleRows(r, rows){ return rows.map(([d, ok]) => `<tr onclick="cplDrOpen('res',${CPL.devs.indexOf(d)})"><td class="nm mono" style="--c:${d.bc}">${d.n}</td><td>Router</td><td>${d.band}</td><td><span class="cplsv" style="--c:${ok ? 'var(--green)' : 'var(--red)'}">${ok ? 'Pass' : 'Fail'}</span></td></tr>`).join('') || `<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">No resources match</td></tr>`; }
 function cplDrRows(){
@@ -19839,11 +19998,24 @@ function cplResTab(d, t){
   if (t === 'Rules') return `<div class="cpltb"><label class="cplsr" style="width:320px">${cplSvg('search')}<input type="text" placeholder="Search rules" oninput="CPLS.drQ=this.value;CPLS.drPage=0;cplDrRows()"/></label></div>
     <div style="flex:1 1 auto;min-height:0;overflow:auto"><table class="cpltbl"><thead><tr><th style="width:66%">Rule</th><th style="width:18%">Required by</th><th style="width:16%">Status</th></tr></thead><tbody id="cplDrRows">${cplDrResRows(d)}</tbody></table></div>
     <div class="cplpg" id="cplDrPg">${cplDrResPg(d)}</div>`;
-  if (t === 'Policy') return `<div class="cplbrk"><div class="cplbr root" style="--c:${d.bc}"><span class="sb"></span><b>${cplEsc(P.name)}</b><span class="sp"></span><span class="cplmuted">Compliance Breakdown</span></div>
-      ${cplTreeHTML(d, 'dr', 'cplDrPaint()', false)}</div>`;
-  return `<div class="cplsec"><h4>Resource</h4><dl class="cplkv"><dt>Name</dt><dd class="cplmono">${d.n}</dd><dt>Type</dt><dd>Router</dd><dt>Address</dt><dd class="cplmono">${d.ip}</dd></dl></div>
-    <div class="cplsec"><h4>Collection</h4><dl class="cplkv"><dt>Last assessed</dt><dd class="cplmono">${P.ts}</dd><dt>Health</dt><dd>Healthy</dd></dl></div>`;
+  /* Policy (1 Dec 2026, request): the device page's Compliance Breakdown — search + Expand / Collapse all above a framed
+     table headed "Compliance Breakdown | Status", planes filled. Own state (CPLS.drBrkQ, namespace 'dr'). */
+  if (t === 'Policy'){ const on = cplDrBrkAllOpen(), q = CPLS.drBrkQ || '';
+    return `<obs-toolbar class="cplbrktb"><obs-input slot="start" id="cplDrBrkQ" class="cplbrkq" type="search" block allow-clear placeholder="Search rules" aria-label="Search rules" value="${cplEsc(q)}"></obs-input><obs-button id="cplDrBrkAll" squared variant="neutral-lighter" data-tip="${on ? 'Collapse all' : 'Expand all'}" aria-label="${on ? 'Collapse all' : 'Expand all'}" onclick="dsTap(this)&&cplDrBrkToggleAll()"${q.trim() ? ' disabled' : ''}>${cplBrkIc(on)}</obs-button></obs-toolbar>
+    <div class="cplbrkw tbl"><div class="cplbrkh"><span>Compliance Breakdown</span><span class="sp"></span><span class="cplbrks">Status</span></div>
+      <div class="cplbrk" id="cplDrBrk">${cplDrBrkBody(d)}</div></div>`; }
+  /* Details (1 Dec 2026, request): the rule drawer's Overview shape — bold section titles over label | value rows; same facts */
+  return `<div class="cplsec cplrs"><h4>Resource</h4><div class="b"><dl class="cplrkv"><dt>Name</dt><dd>${d.n}</dd><dt>Type</dt><dd>Router</dd><dt>Address</dt><dd>${d.ip}</dd></dl></div></div>
+    <div class="cplsec cplrs"><h4>Collection</h4><div class="b"><dl class="cplrkv"><dt>Last assessed</dt><dd>${P.ts}</dd><dt>Health</dt><dd>Healthy</dd></dl></div></div>`;
 }
+function cplDrBrkKeys(){ const out = []; const walk = (n, path) => { if (typeof n === 'number') return; out.push('dr:' + path); n.kids.forEach((k, j) => walk(k, path + '.' + (j + 1))); };
+  CPL_TREE.forEach((p, k) => walk(p, String(k + 1))); return out; }
+function cplDrBrkAllOpen(){ return cplDrBrkKeys().every(k => CPLS.plOpen[k]); }
+function cplDrBrkBody(d){ const h = cplTreeHTML(d, 'dr', 'cplDrBrkPaint()', true, CPLS.drBrkQ);
+  return h || `<div class="cplemp"><obs-icon name="search" size="24"></obs-icon><b>No rules match</b><span>Try a different search.</span></div>`; }
+function cplDrBrkPaint(){ const d = CPLS.dr && CPL.devs[CPLS.dr.i], el = document.getElementById('cplDrBrk'); if (!d || !el) return; el.innerHTML = cplDrBrkBody(d);
+  const b = document.getElementById('cplDrBrkAll'); if (b){ const on = cplDrBrkAllOpen(), t = on ? 'Collapse all' : 'Expand all'; b.innerHTML = cplBrkIc(on); b.setAttribute('data-tip', t); b.setAttribute('aria-label', t); b.disabled = !!(CPLS.drBrkQ || '').trim(); } }
+function cplDrBrkToggleAll(){ const on = !cplDrBrkAllOpen(); cplDrBrkKeys().forEach(k => { CPLS.plOpen[k] = on; }); cplDrBrkPaint(); }
 function cplCsv(which){
   const cell = v => typeof lxCsvCell === 'function' ? lxCsvCell(v) : `"${String(v).replace(/"/g, '""')}"`;
   let rows;
@@ -20059,7 +20231,7 @@ function ipamTab(label){ try { MOD_SUB = label; } catch (e) {} selectModuleByNam
 /* Firewall Analyzer — built on first open like IPAM; follows the theme over postMessage ({faTheme}). */
 /* FA_BUILD changes whenever the _firewall/*.html files do (30 Oct 2026): the session stamp alone kept serving the
    cached old frame after an edit for the rest of the browser tab's life. Bump it with every firewall change. */
-const FA_BUILD = '20261102k';
+const FA_BUILD = '20261130a';
 function faBuildV(){ try { return FA_BUILD + '.' + (sessionStorage.faV || (sessionStorage.faV = String(Date.now()))); } catch (e) { return FA_BUILD; } }
 /* Topology — built on first open; an Explorer child row (Network · SDN · … · Custom) names the tab in MOD_SUB,
    and an open frame only has its hash moved (the page routes on hashchange). Theme follows over postMessage. */
@@ -28491,6 +28663,8 @@ function wSelect(w){
   wSelClear(); WSEL = w; w.classList.add('wsel');
   const g = +w.dataset.g, i = +w.dataset.i; curG = g; curW = i;
   const m = WIDGETS[g] && WIDGETS[g][i]; if (!m) return;
+  /* the AI Summary shows NO floating toolbar (request, 1 Dec 2026): Reference is its footer button, Remove is in its ⋮ */
+  if (m.t === 'aisum') return;
   const t = wTbEl(), ft = m.t === 'freetext';
   t.setAttribute('aria-label', 'Actions for ' + String(m.title || 'widget').replace(/<[^>]*>/g, ''));
   t.innerHTML =
@@ -28507,8 +28681,7 @@ function wSelect(w){
     /* THE AI SUMMARY HAS EXACTLY TWO ACTIONS, so they are its two buttons and there is NO ⋮ (request, 30 Nov 2026: "this widget has only
        2 actions - reference and remove - so why show the 3-dot icon"). A More menu holding two rows is a click in the way. */
     (m.t === 'aisum'
-      ? '<button class="wtbb" data-tip="Data sources · the widgets this summary was read from" aria-label="Data sources" onclick="wTbSumRefs(event)">' + wtbI('refs') + '</button>' +
-        '<button class="wtbb wtbdel" data-tip="Remove widget" aria-label="Remove widget" onclick="wTbAct(\'remove\')">' + wtbI('trash') + '</button>'
+      ? '<button class="wtbb" data-tip="Reference · the widgets this summary was read from" aria-label="Reference" onclick="wTbSumRefs(event)">' + wtbI('refs') + '</button>'   /* the toolbar carries Reference only (request, 1 Dec 2026); Remove Widget stays in the header ⋮ */
       : '<button class="wtbb" data-tip="More · share, export, move or remove" aria-label="More actions" onclick="wTbMore(event)">' + wtbI('more') + '</button>');
   t.classList.add('on'); wTbPlace();
   wtbHintOff();
@@ -28530,7 +28703,7 @@ function wtbOpt(){ try { if (window.__WTBOPT) return String(window.__WTBOPT); co
   const v = localStorage.getItem('oo-wtb-opt'); if (/^[1-4]$/.test(v || '')) return v; } catch (e) {} return '1'; }
 const WTB_DESC = { 'Edit widget':'Change its data, chart type and style.', 'AI summary':'Ask AI to explain what this widget shows.',
   'Full screen':'Open the widget on its own, larger.', 'Change chart view':'Switch between chart types in one click.', 'More actions':'Share, export as CSV, move or remove.',
-  'Data sources':'See which widgets this summary was read from.', 'Remove widget':'Take this widget off the dashboard.' };
+  'Reference':'See which widgets this summary was read from.', 'Remove widget':'Take this widget off the dashboard.' };
 const WTB_NAME = { 'AI summary':'Ask AI', 'Change chart view':'Chart view', 'More actions':'More', 'Edit widget':'Edit', 'Full screen':'Full screen' };
 let WTB_TOUR = -1;
 function wTbIntro(){ const o = wtbOpt(), t = document.getElementById('wTb'); if (!t || !t.classList.contains('on')) return;
@@ -28574,7 +28747,7 @@ function wTbCoach(){
     c.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('.wtbcok')) wtbLearnt(); }); }
   const desc = { 'Edit widget':'Change its data, chart type and style', 'AI summary':'Ask AI to explain what this widget shows',
     'Full screen':'Open the widget on its own, larger', 'Change chart view':'Switch between chart types in one click', 'More actions':'Share, export as CSV, move or remove',
-    'Data sources':'See which widgets this summary was read from', 'Remove widget':'Take this widget off the dashboard' };
+    'Reference':'See which widgets this summary was read from', 'Remove widget':'Take this widget off the dashboard' };
   const name = { 'AI summary':'Ask AI' };
   c.innerHTML = '<div class="wtbch"><span class="wtbcnew">New</span><b>Quick actions for this widget</b></div>' +
     [...t.querySelectorAll('.wtbb')].map(b => { const k = b.getAttribute('aria-label');
@@ -28838,6 +29011,9 @@ function wTbViewPick(v, noSel){
 document.addEventListener('mousedown', e => { const p = document.getElementById('wTbViewPop');
   if (p && p.classList.contains('on') && !e.target.closest('#wTbViewPop,#wTbViewBtn')) wTbViewClose(); }, true);
 /* Data sources from the toolbar: the same list wSumRefs builds, placed under the button that opened it */
+/* "Reference" in the widget's own footer, before "Updated 5 min ago" (request, 1 Dec 2026): the same list, under the link */
+function wSumRefsFoot(e, b){ e.stopPropagation(); b = b.closest('.mdsfr') || b.getRootNode().host || b; if (b.__t && Date.now() - b.__t < 300) return; b.__t = Date.now(); const wd = (b.closest('.widget') || (b.getRootNode().host || b).closest('.widget')); if (!wd) return; curG = +wd.dataset.g; curW = +wd.dataset.i;
+  const r = b.getBoundingClientRect(); wSumRefs({ stopPropagation(){} }, { left:r.left - 180, top:r.bottom + 4 }); }
 function wTbSumRefs(e){ e.stopPropagation(); wTbViewClose(); const r = e.currentTarget.getBoundingClientRect(); wtbLearnt();
   wSumRefs({ stopPropagation(){} }, { left:r.left - 180, top:r.bottom + 14 }); }
 function wTbMore(e){ e.stopPropagation(); wTbViewClose(); const r = e.currentTarget.getBoundingClientRect();
@@ -30296,7 +30472,7 @@ function mdsHTML(g0, asWidget, opt, focus, refs){
   /* …and a footer is back on the widget in a new shape (request, 30 Nov 2026, later, with a reference): the AI mark,
      "AI-generated by Mira · may be inaccurate", and when it was last read at the right edge */
   if (asWidget) return '<div class="mdsb">' + body + '</div>' +
-    '<div class="mdsf mdsfw"><span class="mdsfi">' + (typeof AI_SPARK === 'string' ? AI_SPARK : '') + '</span><span class="mdsft">Summarised by Mira AI \u00b7 verify important details</span><span class="mdsfu">Updated 5 min ago</span></div>';
+    '<div class="mdsf mdsfw"><span class="mdsfi">' + (typeof AI_SPARK === 'string' ? AI_SPARK : '') + '</span><span class="mdsft">Summarised by Mira AI \u00b7 verify important details</span><obs-button class="mdsfr" variant="default" size="small" squared data-tip="Reference · the widgets this summary was read from" aria-label="Reference" onclick="wSumRefsFoot(event,this)"><obs-icon name="link" size="14" aria-hidden="true"></obs-icon></obs-button><span class="mdsfu">Updated 5 min ago</span></div>';
   const ch = MDS.chg ? '<div class="mdschg"><span>Updated</span>' + esc(MDS.chg) + '</div>' : '';
   return '<div class="mdshd"><span class="mdsmk">' + MIRA_SPK + '</span><div class="mdst"><b>' + (gi < 0 ? 'Dashboard summary' : 'Group summary') + '</b><small>' + esc(name) + ' \u00b7 Mira AI</small></div>' +
       '<span class="mdslive" data-tip="Re-reads the board whenever it changes"><i></i>Live</span><button class="mdsx" aria-label="Close" data-tip="Close">\u2715</button></div>' +
@@ -40118,6 +40294,7 @@ function cwPanelHTML(viz){
          one here and one at the foot of the tab — combined here. Option 3 has no period note, so it carries the second line only. */
       '<obs-banner id="cwCmpNote" class="cwcmpn" variant="note" title="' + (CW_CMP_OPT === 3 ? 'How this card reads' : cmpNoteTitle()) + '">' +
         (CW_CMP_OPT === 3 ? '' : cmpNoteHTML() + '<br>') + cwCmpNote() + '</obs-banner>' +   /* DS "note" variant — the blue callout (request, 25 Nov 2026) */
+      cwSecH('Chart view', true) +
       /* Data — review chrome (19 Nov 2026): shows the two missing-data reads, since the prototype's data is always there */
       (!cmpFull() ? '' : '<div class="cwf cwcmpdata"><div class="k">Data</div><obs-radio class="cwcmpseg" data-k="cmpDemo" as-button aria-label="Data" options="' +
         JSON.stringify((CW_CMP_OPT === 3 ? [['ok','Measured'],['nodata','No data']] : [['ok','Measured']].concat(CW_CMP_OPT >= 4 ? [['flat','Same']] : [], [['noprev','No previous'],['nodata','No data']])).map(x => ({ value:x[0], label:x[1] }))).replace(/"/g,'&quot;') + '"></obs-radio></div>') +
@@ -40128,22 +40305,9 @@ function cwPanelHTML(viz){
       (CW_CMP_OPT === 8 ? cwCmp8ValueHTML() : '') +
       /* Display options (request, 26 Oct 2026: "the today & yesterday is the legend — add a legend on/off, or other
          options if supported"). The Chart style's own atoms (cwTogHTML, the Line Width track), so the two read alike. */
-      '<div class="cwgrid cwcmpopt">' + (CW_CMP_OPT >= 4 ? '' : (CW_CMP_OPT > 1
-        /* option 2's Today | compared | Change row IS its legend, so its switch here is the summary table under the chart (6 Nov 2026) */
-        ? '<div class="cwf"><div class="k">Legend</div>' + cwCmpSw('cmpLeg') + '</div><div class="cwf"><div class="k">Table</div>' + cwCmpSw('cmpTbl') + '</div>'
-        : '<div class="cwf wide"><div class="k">Legend</div>' + cwCmpSw('cmpLeg') + '</div>') +   /* options 2 & 3 get Position + Font Size too (19 Nov 2026) — its own row, so Position + Font Size share the next (19 Nov 2026) */
-          /* Legend Position — the Chart editor's own control (18 Nov 2026), hidden in place while Legend is OFF */
-          '<div class="cwf' + (CW.style.cmpLeg !== false ? '' : ' off') + '" id="cwCmpLpF"><div class="k">Legend Position</div><obs-radio class="cwcmpseg cwcmpwt cwtnlpr" data-k="cmpLegPos" as-button aria-label="Legend Position" options="' +
-          JSON.stringify(['Auto','Bottom','Right','Left'].filter(v => v !== 'Left' || ap1()).map(v => ({ value:v, label:v, icon:'<svg width="18" height="18" viewBox="0 0 24 24" style="display:block;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round">' +
-            (v === 'Auto' ? CMP_AUTO_IC   /* Tabler focus-auto — Auto picks Bottom or Right from the widget's shape (19 Nov 2026) */
-             : '<path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"/><path d="' + TN_LP.find(x => x[0] === v)[1] + '"/>') + '</svg>' }))).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '"></obs-radio></div>' +
-          /* Legend Font Size — the Chart editor's control (request, 19 Nov 2026), Small · Medium · Large; hidden with the legend */
-          '<div class="cwf' + (CW.style.cmpLeg !== false ? '' : ' off') + '" id="cwCmpLfF"><div class="k">Legend Font Size</div><obs-radio class="cwcmpseg" data-k="cmpLegFs" as-button aria-label="Legend Font Size" options="' +
-          JSON.stringify(CMP_LFS.map(x => ({ value:x[0], label:x[0] }))).replace(/"/g,'&quot;') + '"></obs-radio></div>') +
-      /* ⚠️ GRID LINES WAS REMOVED HERE (request, 26 Oct 2026) and Z-Axis Title took its slot — the Chart style's own
-         set. `cmpGrid` stays in the model (default on), so the dotted guides are always drawn. */
-      (CW_CMP_OPT >= 4 ? '' : cwCmpTitleHTML('Z') +
-      cwCmpTitleHTML('X') + cwCmpTitleHTML('Y')) +   /* option 4 draws no legend, table or axes (6 Nov 2026) */
+      /* CATEGORY-WISE, like Chart's Style tab (request, 1 Dec 2026): Chart view (line width, points, granularity) · Axis title ·
+         Legend · Text truncation (appended by cwRender) - the same controls, grouped by what they act on */
+      '<div class="cwgrid cwcmpopt">' +
       '<div class="cwf"><div class="k">Line Width</div><div class="cwrange">' +
       '<span class="cwslot"><input type="range" min="1" max="4" value="' + (CW.style.cmpLw || 2) +
       '" oninput="cwStyle(\'cmpLw\',+this.value)" /><span class="cwticks"><i></i><i></i><i></i><i></i></span></span>' +
@@ -40169,6 +40333,19 @@ function cwPanelHTML(viz){
         (CW.style.cmpGr || 5) + '" aria-label="Granularity value" />' +
         '<obs-select class="cwcmpgu" id="cwCmpGu" block searchable="true" aria-label="Granularity unit" options="' +
         JSON.stringify(CMP_GRAN_U.map(u => ({value:u, label:u}))).replace(/"/g, '&quot;') + '" value="' + (CW.style.cmpGu || 'Minute') + '"></obs-select></div>') +
+      (CW_CMP_OPT >= 4 ? '' : cwSecH('Axis title') + '<div class="cwgrid cwcmpopt">' + (CW_CMP_OPT >= 4 ? '' : cwCmpTitleHTML('Z') + cwCmpTitleHTML('X') + cwCmpTitleHTML('Y')) + '</div>' +
+        cwSecH('Legend') + '<div class="cwgrid cwcmpopt">' + (CW_CMP_OPT >= 4 ? '' : (CW_CMP_OPT > 1
+        /* option 2's Today | compared | Change row IS its legend, so its switch here is the summary table under the chart (6 Nov 2026) */
+        ? '<div class="cwf"><div class="k">Legend</div>' + cwCmpSw('cmpLeg') + '</div><div class="cwf"><div class="k">Table</div>' + cwCmpSw('cmpTbl') + '</div>'
+        : '<div class="cwf wide"><div class="k">Legend</div>' + cwCmpSw('cmpLeg') + '</div>') +   /* options 2 & 3 get Position + Font Size too (19 Nov 2026) — its own row, so Position + Font Size share the next (19 Nov 2026) */
+          /* Legend Position — the Chart editor's own control (18 Nov 2026), hidden in place while Legend is OFF */
+          '<div class="cwf' + (CW.style.cmpLeg !== false ? '' : ' off') + '" id="cwCmpLpF"><div class="k">Legend Position</div><obs-radio class="cwcmpseg cwcmpwt cwtnlpr" data-k="cmpLegPos" as-button aria-label="Legend Position" options="' +
+          JSON.stringify(['Auto','Bottom','Right','Left'].filter(v => v !== 'Left' || ap1()).map(v => ({ value:v, label:v, icon:'<svg width="18" height="18" viewBox="0 0 24 24" style="display:block;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round">' +
+            (v === 'Auto' ? CMP_AUTO_IC   /* Tabler focus-auto — Auto picks Bottom or Right from the widget's shape (19 Nov 2026) */
+             : '<path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"/><path d="' + TN_LP.find(x => x[0] === v)[1] + '"/>') + '</svg>' }))).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '"></obs-radio></div>' +
+          /* Legend Font Size — the Chart editor's control (request, 19 Nov 2026), Small · Medium · Large; hidden with the legend */
+          '<div class="cwf' + (CW.style.cmpLeg !== false ? '' : ' off') + '" id="cwCmpLfF"><div class="k">Legend Font Size</div><obs-radio class="cwcmpseg" data-k="cmpLegFs" as-button aria-label="Legend Font Size" options="' +
+          JSON.stringify(CMP_LFS.map(x => ({ value:x[0], label:x[0] }))).replace(/"/g,'&quot;') + '"></obs-radio></div>') + '</div>') +
       '</div>';   /* "How this card reads" moved to the foot of the tab, after Text truncation (request, 23 Nov 2026) - see cwRender */
   }
   /* Style — the shape tiles are Chart-only in the live editor */
@@ -46359,7 +46536,7 @@ function dsTap(el){ const r = el.getRootNode && el.getRootNode(); if (r && r.hos
       /* Single Value › Threshold rows (25 Nov 2026, "remove the border inside"): the value box has no frame of its own - the row's cell
          dividers do that job; keyboard focus still shows */
       ':host(.svthx) .ip,:host(.svthx) .ip:hover{border-color:transparent;background:transparent}',
-    'OBS-BUTTON':':host(.cwqbtn) .btn{width:32px;min-width:32px;height:32px;min-height:32px;padding:0}:host(.cwqbtn.rm:hover) .btn{color:var(--severity-critical);border-color:var(--severity-critical)}',
+    'OBS-BUTTON':':host(.cwqbtn) .btn{width:32px;min-width:32px;height:32px;min-height:32px;padding:0}:host(.mdsfr) .btn{width:26px;min-width:26px;height:26px;min-height:26px;padding:0}:host(.cwqbtn.rm:hover) .btn{color:var(--severity-critical);border-color:var(--severity-critical)}',
     'OBS-MODAL':':host(.apv-ok) .title{color:var(--secondary-green)}:host(.apv-no) .title{color:var(--secondary-red)}',
     /* Approval's Columns chooser: the eye trigger takes the toolbar squares' own neutral-lightest fill (the select's icon
        trigger is the outlined default button, so it stood apart from PDF / CSV beside it); its column names take the page

@@ -9185,6 +9185,8 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cplrkv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 16px;margin:0}
 .cplrkv dt{color:var(--neutral-light,var(--text-dim))}
 .cplrkv dd{margin:0;color:var(--text)}
+/* the rule's facts read at medium weight (request, 1 Dec 2026): Command · Description · Default value, Rationale and Impact */
+#cplDr .cplrkv dd,#cplDr .cplrs .b > .cplclamp,#cplDr .cplimp .cplclamp{font-weight:500}
 .cplcmd{display:inline-block;padding:2px 8px;border-radius:4px;background:var(--chip);color:var(--text);font:12px/1.5 'JetBrains Mono',monospace}
 .cplimp{display:block}
 .cplfbar{margin:0 0 10px}
@@ -9192,9 +9194,12 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
    and the button floats under it, so it lands at the line's right end with the ellipsis before it. View less follows the text. */
 .cplclamp{display:flex}
 .cplclamp .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.cplclamp.l1 .t{-webkit-line-clamp:1}
+/* measured truncation (cplClampCut): no CSS clamp, the button inline 2px after the \u2026 */
+.cplclamp.jt .t{display:block;-webkit-line-clamp:unset}.cplclamp.jt .t::before{display:none}.cplclamp.jt .cplmore{float:none;margin-left:2px}   /* the Command: plain text like Description, one line + View more (request, 1 Dec 2026) */
 .cplclamp .t::before{content:"";float:right;height:calc(100% - 1lh)}
 .cplmore,.cplless{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--primary-alt,var(--teal));cursor:pointer}
-.cplmore{float:right;clear:both;margin-left:8px}
+.cplmore{float:right;clear:both;margin-left:2px}   /* 2px from the ellipsis (request, 1 Dec 2026) */
 .cplless{display:none;margin-left:8px}
 .cplmore:hover,.cplless:hover{text-decoration:underline}
 .cplmore[hidden]{display:none}
@@ -9212,7 +9217,7 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cplcode .k{display:flex;align-items:center;padding:12px 16px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--page-text-color,var(--text));
   border-right:1px solid var(--border-color,var(--border));background:var(--neutral-lightest,var(--chip))}
 .cplcode .v{display:block;align-self:center;min-width:0;padding:0 16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font:13px/20px 'JetBrains Mono',ui-monospace,monospace;color:var(--page-text-color,var(--text))}
+  font:500 13px/20px Inter,sans-serif;   /* plain text, not a code face (request, 1 Dec 2026) */color:var(--page-text-color,var(--text))}
 .cplcode .cp{display:grid;place-items:center;padding:0 4px;border-left:1px solid var(--border-color,var(--border));color:var(--page-text-color,var(--text))}
 .cplseeimp{color:var(--teal);text-decoration:underline}
 .cplsec a.cplref,.cplref{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:4px;color:var(--text);text-decoration:none}
@@ -9220,12 +9225,22 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cplsec a.cplref:hover,.cplref:hover{background:var(--hover)}
 .cplref > obs-icon{flex:0 0 auto;margin-top:2px;color:var(--neutral-light,var(--text-dim))}
 .cplref .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.cplref .t > span{color:var(--neutral-light,var(--text-dim));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cplref .t > .cplrefu{display:flex;align-items:center;gap:2px;min-width:0}.cplrefu .u{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cplrefu obs-icon{flex:0 0 auto;color:var(--primary,var(--white))}   /* DS active colour (--primary), 1 Dec 2026 */
+.cplref .t > span{color:var(--text-color-common-secondary,var(--text-dim));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the reference card's link reads "Open ↗" at the right, centred on the card (request, 1 Dec 2026); the URL drops its scheme */
+.cplsec a.cplref,.cplref{align-items:center}
+.cplrefo{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--primary-color,#099dd9)}
+.cplref:hover .cplrefo{text-decoration:underline}
 .cplrbox{border:1px solid var(--border);border-radius:4px}
 .cplctl2{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 16px}
 .cplctl2 + .cplctl2,.cpltg2 + .cpltg2{border-top:1px solid var(--border)}
 .cplctl2 .v{display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:var(--neutral-light,var(--text-dim))}
 .cplver{padding:1px 6px;border:1px solid var(--border);border-radius:4px;font:12px/1.5 'JetBrains Mono',monospace;color:var(--text)}
+.cplcmdw{display:flex;align-items:flex-start;gap:8px;min-width:0;max-width:100%}
+.cplcmdw .cplcmdt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cplcmdw.open .cplcmdt{white-space:pre-wrap;word-break:break-word}
+.cplcmdm{flex:0 0 auto;padding:0;border:0;background:none;font:inherit;font-weight:600;line-height:20px;color:var(--primary-alt,var(--teal));cursor:pointer}
+.cplcmdm:hover{text-decoration:underline}.cplcmdm[hidden]{display:none}
 .cplctl2 .d b{display:block;color:var(--lh-title,var(--white));font-weight:600}
 .cplctl2 .d p{margin:4px 0 0;color:var(--text)}
 .cpltg2{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:12px 16px}
@@ -9497,6 +9512,23 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cplpb.pb4 .rp b{font:600 14px var(--numeric-font-family,'JetBrains Mono',monospace);color:var(--chart-indigo,#8b5cf6)}
 .cplpb.pb4 .rp.z b{color:var(--neutral-light)}
 .cplpb .ft{display:flex;align-items:center;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-color)}
+/* Bars 2 - the easy card (1 Dec 2026) */
+.pbe .ttl .tg{display:flex;gap:6px;margin-top:4px}
+/* (1 Dec 2026) the "<band> compliance" line went; Pass | Fail sits at the header's top right */
+.cplpb.pbe .hd{align-items:flex-start}.cplpb.pbe .hd .rr{align-items:center;gap:10px;line-height:20px}.cplpb.pbe .hd .rr .dv{width:1px;height:12px;background:var(--border-color)}
+.pbe .ehl{display:flex;align-items:center;gap:14px;margin-top:16px}
+.pbe .ev{font:600 34px/1 var(--numeric-font-family,'JetBrains Mono',monospace)}.pbe .ev small{font-size:16px;margin-left:1px}
+.pbe .et{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pbe .ew{font-size:14px;font-weight:600;color:var(--page-text-color,var(--text))}
+.pbe .es{font-size:12px;color:var(--text-color-common-secondary,var(--text-dim))}.pbe .es b{font-weight:600}
+.pbe .es .ok{color:var(--secondary-green,var(--green))}.pbe .es .bad{color:var(--secondary-red,var(--red))}
+.pbe .edv{margin-top:16px}
+.pbe .edh{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--text-color-common-secondary,var(--text-dim));margin-bottom:6px}.pbe .edh b{font-weight:600;color:var(--page-text-color,var(--text))}
+.pbe .estk{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--progress-bar-bg)}.pbe .estk i{flex:0 0 auto;height:100%}
+.pbe .elg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--text-color-common-secondary,var(--text-dim))}
+.pbe .elg span{display:inline-flex;align-items:center;gap:6px}.pbe .elg i{width:8px;height:8px;border-radius:50%}.pbe .elg b{font-weight:600;color:var(--page-text-color,var(--text))}.pbe .elg .z{opacity:.5}
+.pbe .eat{display:flex;align-items:center;gap:8px;margin-top:14px;padding:8px 10px;border-radius:4px;font-size:12px;background:var(--neutral-lightest);color:var(--page-text-color,var(--text))}
+.pbe .eat obs-icon{color:var(--secondary-green,var(--green))}.pbe .eat.warn obs-icon{color:var(--chart-indigo,#8b5cf6)}.pbe .eat.none obs-icon{color:var(--neutral-light,var(--text-dim))}.pbe .eat b{font-weight:600}
 /* policy card Options 2 & 3 (27 Nov 2026, artifact view) - see cplPolCardDevHTML */
 .cplpd .pdtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .cplpd .pdcmp{display:flex;align-items:baseline;gap:16px;margin-top:16px;padding-bottom:14px;border-bottom:1px solid var(--border-color)}
@@ -9838,7 +9870,7 @@ html[data-theme="light"] .cplpg select{color-scheme:light}
 .cpldv5 .pfg:focus-visible{outline:2px solid var(--primary-color,#099dd9);outline-offset:-2px}
 .cpldv5 .pm4>div.go.z.on{opacity:1}
 .cpldv5 .pfg{display:inline-flex;align-items:baseline;gap:6px;cursor:pointer;border-radius:4px;padding:0 4px;margin:0 -4px}
-.cpldv5 .pfg:hover{background:var(--grid-row-hover-bg,color-mix(in srgb,var(--page-text-color) 5%,transparent))}
+.cpldv5 .pfg:hover{background:none}   /* hover is the underline only (request, 1 Dec 2026) */
 .cpldv5 .pfg:hover .w{text-decoration:underline;text-underline-offset:3px}
 .cpldv5 .pfg.on{background:color-mix(in srgb,var(--white) 7%,transparent);box-shadow:inset 0 -2px 0 var(--white)}
 .cplbrkh .cpldvfc{margin-left:12px;height:26px;padding:0 10px;font-size:12px}
@@ -9933,7 +9965,7 @@ html[data-theme="light"] .cplfi input{color-scheme:light}
 .cpldrm{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .cplbox{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--border);border-radius:4px;font-size:12px;color:var(--lh-title)}
 .cplbox::before{content:"";display:var(--bd,none);width:3px;height:12px;border-radius:2px;background:var(--c)}
-.cpldrtabs{display:block;margin-top:18px;padding-top:4px;border-top:1px solid var(--border-color)}
+.cpldrtabs{display:block;--tabs-inset:0px;margin-top:18px;padding-top:4px;border-top:1px solid var(--border-color)}
 .cpldrb{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 16px 0;display:flex;flex-direction:column}
 .cplsec{border:1px solid var(--border);border-radius:4px;margin-bottom:12px;flex:0 0 auto}
 .cplsec h4{margin:0;padding:9px 12px;font-size:12px;font-weight:600;color:var(--lh-title);background:var(--card-head)}
@@ -19011,7 +19043,7 @@ function cplSevGo(sev){ CPLS.grp = 'Rules'; CPLS.f = { Evaluation:['Fail'], 'Rul
 /* Device Posture -> Explorer: a band dial opens Explorer grouped by Resources with that Asset severity ticked */
 function cplDevCont(d){ return (CPL_DEV_STREAK[d.n] || 0) >= CPL_STREAK_N; }
 /* Repeat failures (was "Continuously failed") -> Explorer › Resources with only those devices (request, 27 Nov 2026) */
-function cplContGo(){ CPLS.grp = 'Resources'; CPLS.f = { 'Scan history':['Failed devices'] }; CPLS.q = ''; CPLS.page = 0; CPLS.facets = true; cplTab('Explorer');
+function cplContGo(){ CPLS.grp = 'Resources'; CPLS.f = { 'Scan history':['Failed resources'] }; CPLS.q = ''; CPLS.page = 0; CPLS.facets = true; cplTab('Explorer');
   /* (1 Dec 2026, request) and the device drawer opens on top — the device with the longest fail streak first; the other
      failing devices stay listed in Explorer behind it */
   const D = CPL.devs.map((d, i) => [d, i]).filter(([d]) => cplDevCont(d)).sort((a, b) => (CPL_DEV_STREAK[b[0].n] || 0) - (CPL_DEV_STREAK[a[0].n] || 0));
@@ -19134,9 +19166,9 @@ function cplOvHTML(){
       const band = ['Secure','Moderate','Poor','Vulnerable'].map(b => { const n = D.filter(d => d.band === b).length;
         return `<div class="cplgw${n ? ' go' : ' z'}"${n ? ` role="button" tabindex="0" data-tip="Show the ${n} ${b} device${n > 1 ? 's' : ''} in Explorer" onclick="cplPostGo('${b}')" onkeydown="if(event.key==='Enter')cplPostGo('${b}')"` : ''}><obs-gauge class="cplgg" value="${n}" total="${N}" severity="${PB[b]}" role="img" aria-label="${b}: ${n} of ${N} devices"></obs-gauge><span>${b}</span></div>`; }).join('');
       const cf = D.filter(d => (CPL_DEV_STREAK[d.n] || 0) >= CPL_STREAK_N);
-      const cont = `<div class="cplgw cplgcf${cf.length ? ' go' : ' z'}"${cf.length ? ` role="button" tabindex="0" onclick="cplContGo()" onkeydown="if(event.key==='Enter')cplContGo()"` : ''} data-tip="${cf.length ? `Show the ${cf.length} failed devices in Explorer · ` + cplEsc(cf.map(d => `${d.n} · ${CPL_DEV_STREAK[d.n]} scans`).join(', ')) + ' · ' : ''}Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)"><obs-gauge class="cplgg" value="${cf.length}" total="${N}" severity="cf" style="--severity-cf:var(--chart-indigo,#8b5cf6)" role="img" aria-label="Failed devices: ${cf.length} of ${N} devices"></obs-gauge><span>Failed devices</span></div>`;
-      return w('Device Posture', `<div class="cplgauges" title="">${band}<i class="cplgsep" aria-hidden="true"></i>${cont}</div>`, N); })()}
-    ${w('Scan Status by Resource', cplScanCmpHTML())}
+      const cont = `<div class="cplgw cplgcf${cf.length ? ' go' : ' z'}"${cf.length ? ` role="button" tabindex="0" onclick="cplContGo()" onkeydown="if(event.key==='Enter')cplContGo()"` : ''} data-tip="${cf.length ? `Show the ${cf.length} failed devices in Explorer · ` + cplEsc(cf.map(d => `${d.n} · ${CPL_DEV_STREAK[d.n]} scans`).join(', ')) + ' · ' : ''}Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)"><obs-gauge class="cplgg" value="${cf.length}" total="${N}" severity="cf" style="--severity-cf:var(--chart-indigo,#8b5cf6)" role="img" aria-label="Failed resources: ${cf.length} of ${N} devices"></obs-gauge><span>Failed resources</span></div>`;
+      return w('Resources Posture', `<div class="cplgauges" title="">${band}<i class="cplgsep" aria-hidden="true"></i>${cont}</div>`, N); })()}
+    ${w('Top 10 Failed Resources by Severity', cplScanCmpHTML())}
   </div>`;
 }
 /* ── Rule Assessment donut, in the product dashboard's donut style (6 Oct 2026: the "Metric Alert Overview" widget as
@@ -19269,6 +19301,7 @@ function cplPolListHTML(P, s, show){
 }
 function cplPcOne(P, s){
   if (CPLS.pcView === 'gauges' || CPLS.pcView === 'g4' || CPLS.pcView === 'g5') return cplPolCardGaugesHTML(P, s);
+  if (CPLS.pcView === 'bars3') return cplPolCardEasyHTML(P, P.demo ? s : Object.assign({}, s, { n:12, pct:64, rp:54, rf:31, post:s.post.map((q, i) => [q[0], q[1], [4, 5, 2, 1][i]]) }));
   if (CPLS.pcView === 'overview') return cplPolCardOvHTML(P, s);
   if (CPLS.pcView === 'n2' || CPLS.pcView === 'n3') return cplPolCardDevHTML(P, s, CPLS.pcView);
   return cplPolCardBarsHTML(P, s);
@@ -19297,7 +19330,7 @@ function cplPolCardBarsHTML(P, s){
   /* DEMO DATA ON p1n (request, 30 Nov 2026: "add demo data in this card", answered "fill p1n itself"): in the Bars view the real
      policy's card shows a fuller canned set - 12 devices across all four bands, 64% - so the layout is judged with every band
      populated. Card only: the policy page, Explorer and Overview keep the three real routers (22%, 13 / 72). */
-  const dm = CPLS.pcView === 'bars' && !P.demo;
+  const dm = (CPLS.pcView === 'bars' || CPLS.pcView === 'bars3') && !P.demo;
   if (dm) s = Object.assign({}, s, { n:12, pct:64, post:s.post.map((q, i) => [q[0], q[1], [4, 5, 2, 1][i]]) });
   const R = CPL.R, rp = dm ? 54 : R.filter(r => !r.fails).length, rf = R.length - rp, band = CPL_POST.find(b => s.pct >= b[2])[0];
   const pctTok = PSV[band];
@@ -19313,12 +19346,12 @@ function cplPolCardBarsHTML(P, s){
         const seg = s.post.filter(p => p[2]).map(p => `<i style="width:${cplPct(p[2], s.n)}%;background:var(${PSV[p[0]]})" data-tip="${p[0]} · ${nf(p[2])} of ${nf(s.n)} devices · ${pc(p[2])}%"></i>`).join('');
         return `<div class="ps4"><div class="stk" role="img" aria-label="${s.post.map(p => `${p[0]} ${p[2]}`).join(', ')}">${seg}</div>
           <div class="lg">${s.post.map(p => `<span class="c${p[2] ? '' : ' z'}" data-tip="${nf(p[2])} of ${nf(s.n)} devices · ${pc(p[2])}%"><i style="background:var(${PSV[p[0]]})"></i>${p[0]}<b>${nf(p[2])}</b></span>`).join('')}</div>
-          <div class="rp${rep ? '' : ' z'}" data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)"><span class="k">Failed devices</span><span class="of">${nf(rep)} of ${nf(s.n)} devices</span><b>${nf(rep)}</b></div></div>`; })()
+          <div class="rp${rep ? '' : ' z'}" data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)"><span class="k">Failed resources</span><span class="of">${nf(rep)} of ${nf(s.n)} devices</span></div></div>`; })()
     : s.post.map(p => `<div class="c${p[2] ? '' : ' z'}"><span class="k"><i style="background:var(${PSV[p[0]]})"></i>${p[0]}</span><b>${nf(p[2])}</b></div>`).join('');
   /* OPTION 4 (30 Nov 2026, request): no "85 rules", no Compliance block (label · % · band tag · bar); Pass | Fail sits at the
      header's top right and the type tags move under the name. The Bars card (o4 false) is unchanged. */
   const o4 = CPLS.pcView === 'bars2', tags = `<obs-tag>${P.type}</obs-tag>${P.more.length ? `<obs-tag data-tip="${cplEsc(P.more.join(', '))}">+${P.more.length}</obs-tag>` : ''}`;
-  return `<div class="cplcards"><div class="cplpc cplpb${o4 ? ' pb4' : ''}" onclick="cplPolOpen()" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
+  return `<div class="cplcards"><div class="cplpc cplpb${o4 ? ' pb4' : ''}${CPLS.pcView === 'bars3' ? ' pb3' : ''}" onclick="cplPolOpen()" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
     <div class="hd"><span class="ic">${cplSvg('net')}</span><div class="ttl"><b>${cplEsc(P.name)}</b>${o4 ? `<div class="tg">${tags}</div>` : `<span>${nf(R.length)} rules</span>`}</div><span class="sp"></span>
       ${o4 ? `<div class="rr" aria-label="${nf(rp)} rules passed, ${nf(rf)} failed"><span><b class="ok">${nf(rp)}</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b class="bad">${nf(rf)}</b> Fail</span></div>` : tags}</div>
     <!-- MINIMAL (6 Oct 2026, "use minimalist ui"): label · % · band tag, the bar under it, and the rule counts as one quiet
@@ -19372,7 +19405,7 @@ function cplPolCardDevHTML(P, s, v){
   return `<div class="cplcards"><div class="cplpc cplpb cplpd${v === 'n3' ? ' o3' : ''}" onclick="cplPolOpen()" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
     ${hd}${body}${ft}</div></div>`;
 }
-const CPL_PC_VIEWS = JSON.stringify([{ value:'g5', label:'Compact 2' }, { value:'bars', label:'Bars' }, { value:'gauges', label:'Gauges' }, /* 'overview' moved to the Module Work artifact (30 Nov 2026) - cplPolCardOvHTML stays for its stage */ { value:'bars2', label:'Option 4' }, { value:'g4', label:'Compact' }]).replace(/"/g, '&quot;');
+const CPL_PC_VIEWS = JSON.stringify([{ value:'g5', label:'Compact 2' }, { value:'bars', label:'Bars' }, { value:'bars3', label:'Bars 2' } /* a copy of Bars (request, 1 Dec 2026) - the card carries .pb3 so it can diverge */, { value:'gauges', label:'Gauges' }, /* 'overview' moved to the Module Work artifact (30 Nov 2026) - cplPolCardOvHTML stays for its stage */ { value:'bars2', label:'Option 4' }, { value:'g4', label:'Compact' }]).replace(/"/g, '&quot;');
 /* ⚠️ THE 'overview' CARD IS obs-overview-card's LAYOUT (DS v0.1.240, read off localhost:3000/overview-card, 6 Oct 2026 —
    its shadow CSS copied, not guessed). The ELEMENT is not in the vendored 0.1.166 bundle, so it is rebuilt from the parts
    that bundle has (obs-severity, obs-tag) on the card's own frame and classes:
@@ -19412,6 +19445,8 @@ const CPL_PC_DEMO = (() => { const st = (n, a) => ({ n, pct: n ? Math.floor(100 
     { host:'core-sw', P:{ demo:'Overloaded', name:'CIS Cisco IOS XE 17.x Benchmark - Core and Distribution Switches, All Regions', type:'Network', more:['Router','Switch','Core','DC-East','DC-West','PCI-DSS'], ts:'27 Nov 2026 12:31', ago:'3 minutes ago' }, s:Object.assign(st(18078, [1203,2487,4512,9876]), { rp:1248, rf:18734, rep:6214 }) }
   ]; })();
 function cplPolCardGaugesHTML(P, s, bare){
+  /* Bars 2 (bars3, 1 Dec 2026) is drawn as THIS card's Compact 2 shape, with Bars' own demo figures (request: "update like this card") */
+  const g5v = CPLS.pcView === 'g5' || CPLS.pcView === 'bars3';
   /* ⚠️ REBUILT ON THE DS (request, 6 Oct 2026: "this card better visualization with the design system"). It shares the
      Bars card's frame (.cplpb — icon tile header, obs-tag type/tags, hairline-split rule counts, footer) so the two views
      read as one card in two shapes. Fixes: the ring's own number IS the compliance % (it no longer sits beside a second
@@ -19427,11 +19462,11 @@ function cplPolCardGaugesHTML(P, s, bare){
   const rep = s.rep != null ? s.rep : CPL.devs.filter(cplDevCont).length;
   const cell = (k, name, v, col) => `<div class="gc gcn${v ? '' : ' z'}" aria-label="${name}: ${v} of ${s.n} devices"><span class="gn"><i style="background:${col}"></i>${name}</span><b style="color:${s.n ? col : 'var(--neutral-light)'}"${s.n && v >= 1000 ? ` data-tip="${nf(v)}"` : ''}>${s.n ? nk(v) : '–'}</b></div>`;   /* no devices scanned (30 Nov 2026): a dash, not a coloured 0 */
   const cells = s.post.map(p => cell(p[0], p[0], p[2], `var(--severity-${CPL_BAND_SEV[p[0]]})`)).join('')
-    + `<i class="gsep" aria-hidden="true"></i>` + cell('rep', 'Failed devices', rep, 'var(--chart-indigo,#8b5cf6)').replace('class="gc gcn', `data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)" class="gc gcn gcr`);
+    + `<i class="gsep" aria-hidden="true"></i>` + cell('rep', 'Failed resources', rep, 'var(--chart-indigo,#8b5cf6)').replace('class="gc gcn', `data-tip="Non-compliant in each of the last ${CPL_STREAK_N} scans (demo scan history)" class="gc gcn gcr`);
   /* g5 = Option 5, a copy of Option 4 (27 Nov 2026) with ONE change: the posture row is Option 1's - each count large under its name */
-  const g4 = CPLS.pcView === 'g4' || CPLS.pcView === 'g5', pf = rp + rf ? `<span class="rr" aria-label="${nf(rp)} rules passed, ${nf(rf)} failed"><span><b class="ok"${rp >= 1000 ? ` data-tip="${nf(rp)}"` : ''}>${nk(rp)}</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b class="bad"${rf >= 1000 ? ` data-tip="${nf(rf)}"` : ''}>${nk(rf)}</b> Fail</span></span>` : '<span class="rr rrnd" aria-label="No results yet"><span><b>–</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b>–</b> Fail</span></span>';   /* no data (30 Nov 2026, request): "– Pass | – Fail", not a blank corner */
-  return `${bare ? '' : '<div class="cplcards">'}<div class="cplpc cplpb cplpg2${CPLS.pcView === 'g4' ? ' pcmin' : ''}${CPLS.pcView === 'g5' ? ' pc5' : ''}${P.demo ? ' demo' : ''}" onclick="${P.demo ? '' : 'cplPolOpen()'}" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
-    <div class="hd"><span class="ic">${cplSvg('net')}</span><div class="ttl"><b data-tip="${cplEsc(P.name)}">${cplEsc(P.name)}</b>${CPLS.pcView === 'g5' ? `<span class="tg"><obs-tag>${P.type}</obs-tag>${P.more.length ? `<obs-tag data-tip="${cplEsc(P.more.join(', '))}">+${P.more.length}</obs-tag>` : ''}</span>` : ''}</div><span class="sp"></span>
+  const g4 = CPLS.pcView === 'g4' || g5v, pf = rp + rf ? `<span class="rr" aria-label="${nf(rp)} rules passed, ${nf(rf)} failed"><span><b class="ok"${rp >= 1000 ? ` data-tip="${nf(rp)}"` : ''}>${nk(rp)}</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b class="bad"${rf >= 1000 ? ` data-tip="${nf(rf)}"` : ''}>${nk(rf)}</b> Fail</span></span>` : '<span class="rr rrnd" aria-label="No results yet"><span><b>–</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b>–</b> Fail</span></span>';   /* no data (30 Nov 2026, request): "– Pass | – Fail", not a blank corner */
+  return `${bare ? '' : '<div class="cplcards">'}<div class="cplpc cplpb cplpg2${CPLS.pcView === 'g4' ? ' pcmin' : ''}${g5v ? ' pc5' : ''}${P.demo ? ' demo' : ''}" onclick="${P.demo ? '' : 'cplPolOpen()'}" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
+    <div class="hd"><span class="ic">${cplSvg('net')}</span><div class="ttl"><b data-tip="${cplEsc(P.name)}">${cplEsc(P.name)}</b>${g5v ? `<span class="tg"><obs-tag>${P.type}</obs-tag>${P.more.length ? `<obs-tag data-tip="${cplEsc(P.more.join(', '))}">+${P.more.length}</obs-tag>` : ''}</span>` : ''}</div><span class="sp"></span>
       ${g4 ? pf : `<obs-tag>${P.type}</obs-tag>${P.more.length ? `<obs-tag data-tip="${cplEsc(P.more.join(', '))}">+${P.more.length}</obs-tag>` : ''}`}</div>
     <!-- (27 Nov 2026, request) no "85 rules"; Compliance is the passed / failed counts only - the % ring and the band tag are gone.
          OPTION 4 (g4): no "Compliance" row and no tags - the Pass | Fail line sits at the header's right instead -->
@@ -19439,10 +19474,34 @@ function cplPolCardGaugesHTML(P, s, bare){
     <div class="gr4" role="group" aria-label="Device posture, ${s.n} devices">${cells}</div>
     <div class="ft"><span class="lb">Last scan</span><span data-tip="${cplEsc(P.ts)}">${P.ago}</span></div></div>${bare ? '' : '</div>'}`;
 }
+/* BARS 2 - an EASY card (request, 1 Dec 2026: "update new easy UI"). Read top to bottom in one pass: the name, ONE headline
+   (the compliance % with its posture word), what that means in rules, the devices as ONE stacked bar with a plain legend, and a
+   single sentence naming what needs attention. Same figures as before; no five equal-weight columns to compare. */
+function cplPolCardEasyHTML(P, s){
+  const nf = v => Number(v).toLocaleString('en-US'), nk = v => { v = Number(v); if (v < 1000) return String(v); const k = v >= 1e6 ? [v / 1e6, 'M'] : [v / 1e3, 'K']; return (k[0] >= 100 ? Math.round(k[0]) : Math.round(k[0] * 10) / 10) + k[1]; };
+  const PSV = { Secure:'--severity-clear', Moderate:'--severity-warning', Poor:'--severity-major', Vulnerable:'--severity-critical' };
+  const R = CPL.R, rp = s.rp != null ? s.rp : R.filter(r => !r.fails).length, rf = s.rf != null ? s.rf : R.length - rp, tot = rp + rf;
+  const has = s.n > 0 && tot > 0, band = has ? CPL_POST.find(b => s.pct >= b[2])[0] : null;
+  const rep = s.rep != null ? s.rep : CPL.devs.filter(cplDevCont).length;
+  const tags = `<obs-tag>${P.type}</obs-tag>${P.more.length ? `<obs-tag data-tip="${cplEsc(P.more.join(', '))}">+${P.more.length}</obs-tag>` : ''}`;
+  const seg = has ? s.post.filter(p => p[2]).map(p => `<i style="width:${cplPct(p[2], s.n)}%;background:var(${PSV[p[0]]})" data-tip="${p[0]} · ${nf(p[2])} of ${nf(s.n)} devices"></i>`).join('') : '';
+  const lg = s.post.map(p => `<span class="${p[2] ? '' : 'z'}"><i style="background:var(${PSV[p[0]]})"></i>${p[0]} <b>${has ? nk(p[2]) : '–'}</b></span>`).join('');
+  const att = !has ? 'Not scanned yet — run the policy to see its posture.'
+    : rep ? `<b>${nk(rep)}</b> ${rep === 1 ? 'resource has' : 'resources have'} failed every recent scan`
+    : 'No resource has failed every recent scan';
+  return `<div class="cplcards"><div class="cplpc cplpb pbe${P.demo ? ' demo' : ''}" onclick="${P.demo ? '' : 'cplPolOpen()'}" tabindex="0" role="button" aria-label="Open policy ${cplEsc(P.name)}" onkeydown="if(event.key==='Enter')cplPolOpen()">
+    <div class="hd"><span class="ic">${cplSvg('net')}</span><div class="ttl"><b data-tip="${cplEsc(P.name)}">${cplEsc(P.name)}</b><span class="tg">${tags}</span></div><span class="sp"></span>${has ? `<div class="rr" aria-label="${nf(rp)} rules passed, ${nf(rf)} failed"><span><b class="ok">${nk(rp)}</b> Pass</span><i class="dv" aria-hidden="true"></i><span><b class="bad">${nk(rf)}</b> Fail</span></div>` : ''}</div>
+    <div class="ehl"><span class="ev" style="color:${has ? `var(${PSV[band]})` : 'var(--neutral-light)'}">${has ? cplFix(s.pct) + '<small>%</small>' : '–'}</span>
+      ${has ? '' : '<span class="et"><span class="ew">No data yet</span><span class="es">No rules evaluated</span></span>'}</div>
+    <div class="edv"><div class="edh"><span>Devices</span><b>${has ? nk(s.n) : '–'}</b></div>
+      <div class="estk" role="img" aria-label="${s.post.map(p => p[0] + ' ' + p[2]).join(', ')}">${seg}</div><div class="elg">${lg}</div></div>
+    <div class="eat${!has ? ' none' : rep ? ' warn' : ''}"><obs-icon name="${!has ? 'info-circle' : rep ? 'exclamation-triangle' : 'check-circle'}" size="14"></obs-icon><span>${att}</span></div>
+    <div class="ft"><span class="lb">Last scan</span><span data-tip="${cplEsc(P.ts)}">${P.ago}</span></div></div></div>`;
+}
 function cplPolOpen(){ CPLS.polOpen = true; CPLS.polDev = null; CPLS.devQ = ''; CPLS.devBand = null; cplPaint(); }
 /* a device row on the policy page opens the DEVICE-IN-POLICY page (live: /compliance/policies/<policy>/<device>), not the
    resource drawer — 6 Oct 2026, reported as "opens the wrong page" */
-function cplPolDev(i){ CPLS.polDev = i; CPLS.dvF = null; CPLS.brkQ = ''; cplPaint(); document.getElementById('cplBody').scrollTop = 0; }
+function cplPolDev(i){ CPLS.polDev = i; CPLS.dvF = null; CPLS.dvFOpen = false; CPLS.brkQ = ''; cplPaint(); document.getElementById('cplBody').scrollTop = 0; }
 function cplPolDevHTML(){
   const d = cplPgDevs()[CPLS.polDev], P = CPL_DATA.policy, R = CPL.R;   /* the page's 12 devices: indexes 0-2 are the real routers, so they are unchanged */
   /* ⚠️ THE HEADER IS THE POLICY PAGE'S KPI TILES (cplTile — obs-kpi-card's layout) plus a fourth DS widget for the
@@ -19471,8 +19530,8 @@ function cplPolDevHTML(){
         <div class="t"><b>${n}</b><span>Total</span></div>
         <div class="pf"><div><span class="ok">Pass</span><b class="ok">${d.pass}</b></div><div><span class="bad">Fail</span><b class="bad">${d.fail}</b></div></div></div></div></obs-widget-card>
       <obs-widget-card static title="Failed Rule by Severity"><div class="cplovb cplsevc" role="group" aria-label="Failed rules by severity">${sevc.join('')}</div></obs-widget-card></div>`}
-    ${`<obs-toolbar class="cplbrktb">${`<obs-input slot="start" id="cplBrkQ" class="cplbrkq" type="search" block allow-clear placeholder="Search rules" aria-label="Search rules" value="${cplEsc(CPLS.brkQ || '')}"></obs-input>`}${`<obs-button id="cplBrkAll" squared variant="neutral-lighter" data-tip="${cplBrkAllOpen() ? 'Collapse all' : 'Expand all'}" aria-label="${cplBrkAllOpen() ? 'Collapse all' : 'Expand all'}" onclick="dsTap(this)&&cplBrkToggleAll()"${(CPLS.brkQ || '').trim() || CPLS.dvF ? ' disabled' : ''}>${cplBrkIc(cplBrkAllOpen())}</obs-button>`}</obs-toolbar>`}
-    ${CPLS.dvF ? `<div class="cplfbar">${cplDvFBarHTML()}</div>` : ''}
+    ${`<obs-toolbar class="cplbrktb">${`<obs-input slot="start" id="cplBrkQ" class="cplbrkq" type="search" block allow-clear placeholder="Search rules" aria-label="Search rules" value="${cplEsc(CPLS.brkQ || '')}"></obs-input>`}${`<obs-button id="cplDvFBtn" squared variant="${CPLS.dvF || CPLS.dvFOpen ? 'primary' : 'neutral-lighter'}" data-tip="${CPLS.dvF || CPLS.dvFOpen ? 'Hide filters' : 'Filter rules'}" aria-label="Filter rules" onclick="dsTap(this)&&cplDvFTog()"><obs-icon name="filter" size="16"></obs-icon></obs-button>`}${`<obs-button id="cplBrkAll" squared variant="neutral-lighter" data-tip="${cplBrkAllOpen() ? 'Collapse all' : 'Expand all'}" aria-label="${cplBrkAllOpen() ? 'Collapse all' : 'Expand all'}" onclick="dsTap(this)&&cplBrkToggleAll()"${(CPLS.brkQ || '').trim() || CPLS.dvF ? ' disabled' : ''}>${cplBrkIc(cplBrkAllOpen())}</obs-button>`}</obs-toolbar>`}
+    ${CPLS.dvF || CPLS.dvFOpen ? `<div class="cplfbar">${cplDvFBarHTML()}</div>` : ''}
     <div class="cplbrkw tbl"><div class="cplbrkh"><span>Compliance Breakdown</span><span class="sp"></span>${CPLS.dvF ? '' : ''}<span class="cplbrks">Status</span></div>
       <div class="cplbrk">${cplBrkBodyHTML(d)}</div></div></div>`;
 }
@@ -19581,10 +19640,12 @@ function cplDvFRules(d){ const f = CPLS.dvF, R = CPL.R, q = String(CPLS.brkQ || 
 /* the card filter as the DS filter bar (obs-filters kind="bar", quick filters Result + Severity), mapped both ways onto
    CPLS.dvF: a severity card = Result Fail + Severity <level>; Passed / Failed cards = Result only. */
 const CPL_FB_SEV = ['Critical','High','Medium','Low','Info'];
-function cplDvFBarHTML(){ const f = CPLS.dvF, j = o => JSON.stringify(o).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+/* the table's own filter button (request, 1 Dec 2026): shows / hides the Result · Severity bar; hiding it also clears the filter */
+function cplDvFTog(){ const on = CPLS.dvF || CPLS.dvFOpen; CPLS.dvFOpen = !on; if (on) CPLS.dvF = null; cplPaint(); }
+function cplDvFBarHTML(){ const f = CPLS.dvF || { k:'' }, j = o => JSON.stringify(o).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
   const fields = [{ key:'result', label:'Result', type:'enum', values:['Pass','Fail'] }, { key:'severity', label:'Severity', type:'enum', values:CPL_FB_SEV }];
   /* the component's enum operator key is 'is' with an ARRAY value (read out of the bundle); '=' renders a pill with no value */
-  const value = f.k === 'pass' ? [{ field:'result', operator:'is', value:['Pass'] }] : f.k === 'fail' ? [{ field:'result', operator:'is', value:['Fail'] }]
+  const value = !f.k ? [] : f.k === 'pass' ? [{ field:'result', operator:'is', value:['Pass'] }] : f.k === 'fail' ? [{ field:'result', operator:'is', value:['Fail'] }]
     : [{ field:'result', operator:'is', value:['Fail'] }, { field:'severity', operator:'is', value:[f.v] }];
   return `<obs-filters kind="bar" id="cplFBar" aria-label="Filter rules" fields="${j(fields)}" value="${j(value)}" quick-filters="${j(['result','severity'])}"></obs-filters>`; }
 function cplDvFBarBind(root){ const el = root.querySelector('#cplFBar'); if (!el) return;
@@ -19733,18 +19794,23 @@ function cplDevBand(b){ CPLS.devBand = (b && CPLS.devBand !== b) ? b : null;
 /* ── Explorer ── */
 function cplFacetDefs(){
   const R = CPL.R, D = CPL.devs, P = CPL_DATA.policy.name;
+  /* Rules grouping carries the Resource and Type facets too (request, 1 Dec 2026): every rule is evaluated on every resource, so a
+     resource narrows the EVALUATION to that resource (Fail = failed on it), and the count beside it is its failed rules */
   if (CPLS.grp === 'Rules') return [
+    ['Resource', D.map(d => [d.n, null, R.filter(r => d.st[r.i] !== 'P').length])],
     ['Policy', [[P, null, R.length]]],
+    ['Type', [['Router', null, R.length]]],
     ['Evaluation', [['Pass','var(--green)', R.filter(r => r.fails < D.length).length], ['Fail','var(--red)', R.filter(r => r.fails).length]]],
     ['Rule severity', Object.keys(CPL_SEV).map(s => [s, CPL_SEV[s], R.filter(r => r.sev === s).length])]];
   return [['Resource', D.map(d => [d.n, null, 1])], ['Policy', [[P, null, D.length]]], ['Type', [['Router', null, D.length]]],
     ['Asset severity', CPL_POST.map(b => [b[0], b[1], D.filter(d => d.band === b[0]).length])],
-    ['Scan history', [['Failed devices', null, D.filter(cplDevCont).length]]]];   /* devices failed in each of the last CPL_STREAK_N scans (demo history) */
+    ['Scan history', [['Failed resources', null, D.filter(cplDevCont).length]]]];   /* devices failed in each of the last CPL_STREAK_N scans (demo history) */
 }
 function cplRows(){
   const f = CPLS.f, q = CPLS.q.toLowerCase(), on = g => f[g] && f[g].length;
   if (CPLS.grp === 'Rules') return CPL.R.filter(r => (!q || r.n.toLowerCase().includes(q)) && (!on('Rule severity') || f['Rule severity'].includes(r.sev)) &&
-    (!on('Evaluation') || f['Evaluation'].some(e => e === 'Fail' ? r.fails : r.fails < CPL.devs.length)));
+    (!on('Evaluation') || (on('Resource') ? f['Evaluation'].some(e => CPL.devs.some(d => f['Resource'].includes(d.n) && (e === 'Fail') === (d.st[r.i] !== 'P')))
+      : f['Evaluation'].some(e => e === 'Fail' ? r.fails : r.fails < CPL.devs.length))));
   return CPL.devs.filter(d => (!q || d.n.toLowerCase().includes(q)) && (!on('Resource') || f['Resource'].includes(d.n)) && (!on('Asset severity') || f['Asset severity'].includes(d.band)) &&
     (!on('Scan history') || cplDevCont(d)));
 }
@@ -19843,15 +19909,31 @@ function cplDrPaint(){
   const tb = document.getElementById('cplDrTabs');
   tb.addEventListener('change', e => { let k = e.detail; if (Array.isArray(k)) k = k[0]; if (k && typeof k === 'object') k = k.key != null ? k.key : k.value;
     if (k != null && +k !== CPLS.drTab) cplDrTab(+k); });
-  cplClampFit();
+  cplClampFit(); cplCmdFit();
   const dq = document.getElementById('cplDrBrkQ'); if (dq){ const f = e => { CPLS.drBrkQ = String(Array.isArray(e.detail) ? e.detail[0] : (e.detail != null && typeof e.detail !== 'object' ? e.detail : (dq.value || '')) || ''); cplDrBrkPaint(); }; dq.addEventListener('input', f); dq.addEventListener('change', f); }
 }
 /* Impact clamps to 4 lines (1 Dec 2026, request) with View more / View less at the end — the button only appears when the
    text actually overflows, so a short Impact carries none. Measured a tick after paint (obs-banner slots the text in). */
-function cplClampFit(){ setTimeout(() => document.querySelectorAll('#cplDr .cplclamp').forEach(c => {
-  const t = c.querySelector('.t'), b = c.querySelector('.cplmore'); if (!t || !b || c.classList.contains('open')) return;
-  b.hidden = !(t.scrollHeight > t.clientHeight + 1); }), 0); }
-function cplMoreTog(b){ b.closest('.cplclamp').classList.toggle('open'); }
+/* ⚠️ THE GAP BEFORE "View more" IS 2px EVERYWHERE IN THE DRAWER (request, 1 Dec 2026). A CSS line clamp ends the last line at a
+   word break, so the float sat a word's width from the "…" — the text is truncated by MEASUREMENT instead: the longest prefix that
+   fits the clamp's line count with "…" and the button inline after it. Full text is kept in data-full; View more restores it. */
+function cplClampCut(c){ const t = c.querySelector('.t'), b = c.querySelector('.cplmore'); if (!t || !b) return;
+  let tn = [...t.childNodes].find(n => n.nodeType === 3); if (!tn){ tn = document.createTextNode(''); b.after(tn); }
+  if (c.dataset.full == null) c.dataset.full = tn.textContent;
+  const full = c.dataset.full; c.classList.add('jt'); tn.textContent = full; b.hidden = true;
+  const lh = parseFloat(getComputedStyle(t).lineHeight) || 20, max = Math.round(lh * (c.classList.contains('l1') ? 1 : 3)) + 2;
+  if (t.scrollHeight <= max){ return; }
+  b.hidden = false; t.appendChild(b);   /* the button follows the text */
+  let lo = 0, hi = full.length;
+  while (lo < hi){ const m = (lo + hi + 1) >> 1; tn.textContent = full.slice(0, m).trimEnd() + '\u2026'; if (t.scrollHeight <= max) lo = m; else hi = m - 1; }
+  tn.textContent = full.slice(0, lo).trimEnd() + '\u2026'; }
+function cplClampFit(){ setTimeout(() => document.querySelectorAll('#cplDr .cplclamp').forEach(c => { if (!c.classList.contains('open')) cplClampCut(c); }), 0); } 
+/* the Command chip is ONE line with "View more" at its end when the command runs longer (request, 1 Dec 2026) */
+function cplCmdFit(){ setTimeout(() => document.querySelectorAll('#cplDr .cplcmdw').forEach(w => { const c = w.querySelector('.cplcmdt'), b = w.querySelector('.cplcmdm');
+  if (!c || !b || w.classList.contains('open')) return; b.hidden = !(c.scrollWidth > c.clientWidth + 1); }), 0); }
+function cplCmdTog(b){ const w = b.closest('.cplcmdw'), o = w.classList.toggle('open'); b.textContent = o ? 'View less' : 'View more'; }
+function cplMoreTog(b){ const c = b.closest('.cplclamp'), o = c.classList.toggle('open'), t = c.querySelector('.t'), tn = [...t.childNodes].find(n => n.nodeType === 3);
+  if (o){ if (tn && c.dataset.full != null) tn.textContent = c.dataset.full; const m = c.querySelector('.cplmore'); if (m) t.prepend(m); } else cplClampCut(c); }
 /* the drawer head in the product's monitor-panel shape (6 Oct 2026, the monitor detail drawer as the reference): an icon tile,
    a severity dot (obs-severity), the bold name with a muted `| a | b` trail on the same line, a row of obs-tag below, close
    at the right. One builder for the rule and the resource drawers so the two cannot drift. */
@@ -19921,12 +20003,12 @@ function cplRuleTab(r, t){
        banner, since it is the one part that says what applying the rule will break. */
     /* Command (back on request, 1 Dec 2026, later): a bordered mono chip; the quoted command in the rule name, else the audit value */
     const cmd = (/'([^']+)'/.exec(r.n || '') || [])[1] || x.aud || '';
-    const kv = [cmd ? ['Command', `<code class="cplver">${cplEsc(cmd)}</code>`] : null, x.d ? ['Description', `<span class="cplclamp"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(x.d)}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span>`] : null, x.exp ? ['Default value', cplEsc(x.exp)] : null].filter(Boolean);
+    const kv = [cmd ? ['Command', `<span class="cplclamp l1"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(cmd)}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span>`] : null, x.d ? ['Description', `<span class="cplclamp"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(x.d)}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span>`] : null, x.exp ? ['Default value', cplEsc(x.exp)] : null].filter(Boolean);
     return (kv.length ? `<div class="cplsec cplrs"><h4>Overview</h4><div class="b"><dl class="cplrkv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div></div>` : '') +
       (x.r ? `<div class="cplsec cplrs"><h4>Rationale</h4><div class="b"><span class="cplclamp"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(x.r)}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span></div></div>` : '') +
       (x.im ? `<div class="cplsec cplrs"><div class="b"><obs-banner class="cplimp" variant="warning" title="Impact"><span class="cplclamp"><span class="t"><button type="button" class="cplmore" hidden onclick="cplMoreTog(this)">View more</button>${cplEsc(x.im)}<button type="button" class="cplless" onclick="cplMoreTog(this)">View less</button></span></span></obs-banner></div></div>` : '') +
       `<div class="cplsec cplrs"><h4>Assessed resources</h4><div class="b">
-      <div class="cpltb"><label class="cplsr" style="width:320px">${cplSvg('search')}<input type="text" placeholder="Search resources" value="${cplEsc(CPLS.drQ)}" oninput="CPLS.drQ=this.value;cplDrRows()"/></label></div>
+      <div class="cpltb"><label class="cplsr" style="width:320px">${cplSvg('search')}<input type="text" placeholder="Search resources" value="${cplEsc(CPLS.drQ)}" oninput="CPLS.drQ=this.value;cplDrRows()"/></label><span class="sp"></span><button class="lhsq" type="button" data-tip="Export As PDF" onclick="toast('Export as PDF is not built in this prototype')">${cplSvg('pdf')}</button><button class="lhsq" type="button" data-tip="Export As CSV" onclick="cplCsvAssessed()">${cplSvg('csv')}</button></div>
       <table class="cpltbl"><thead><tr><th style="width:40%">Device</th><th style="width:20%">Type</th><th style="width:20%">Severity</th><th style="width:20%">Result status</th></tr></thead><tbody id="cplDrRows">${cplDrRuleRows(r, rows)}</tbody></table></div></div>`;
   }
   /* Audit (1 Dec 2026, request): the Summary tab's shape — "Audit command" (the value, or a DS info banner when the rule has
@@ -19955,22 +20037,21 @@ function cplRuleTab(r, t){
     const first = x.im ? (String(x.im).match(/^.*?[.!?](\s|$)/) || [x.im])[0].trim() : '';
     return `<div class="cplsec cplrs"><h4>How to fix</h4><div class="b">${how}</div></div>
       <div class="cplsec cplrs"><h4 class="cplrh">Value${glob ? '<span>Run in global configuration mode</span>' : ''}</h4><div class="b">
-        <div class="cplcode"><span class="k">${glob ? 'hostname(config)#' : 'Command'}</span><span class="v" title="${cplEsc(fix)}">${cplEsc(fix)}</span>
-          <span class="cp"><obs-button variant="transparent" aria-label="Copy command" data-tip="Copy command" onclick="cplCopy(this,'${cplEsc(fix).replace(/'/g, '&#39;')}')"><obs-icon name="copy" size="16"></obs-icon></obs-button></span></div></div></div>` +
+        <div class="cplrpat" title="${cplEsc(fix)}">${cplEsc(fix)}</div></div></div>` +   /* a plain field like Audit's, no prompt cell and no copy (request, 1 Dec 2026) */
       (first ? `<div class="cplsec cplrs"><div class="b"><obs-banner class="cplimp" variant="warning" title="Before you apply">${cplEsc(first)} <a href="#" class="cplseeimp" onclick="event.preventDefault();cplSeeImpact()">See impact</a></obs-banner></div></div>` : '');
   }
   if (t === 'References'){
     const refs = x.refs || [];
     return `<div class="cplsec cplrs"><h4>References <span class="cplcnt">${refs.length}</span></h4><div class="b">${refs.length ? refs.map(u => {
       const web = /^https?:\/\//.test(u); let host = u; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch(e){}
-      return web ? `<a class="cplref" href="${cplEsc(u)}" target="_blank" rel="noopener noreferrer"><obs-icon name="file-alt" size="16"></obs-icon><span class="t"><b>${cplEsc(host)}</b><span title="${cplEsc(u)}">${cplEsc(u)}</span></span><obs-icon name="external-link" size="16"></obs-icon></a>`
-                 : `<div class="cplref"><obs-icon name="file-alt" size="16"></obs-icon><span class="t"><span>${cplEsc(u)}</span></span></div>`;
+      return web ? `<a class="cplref" href="${cplEsc(u)}" target="_blank" rel="noopener noreferrer"><span class="t"><b>${cplEsc(host)}</b><span class="cplrefu"><span class="u" title="${cplEsc(u)}">${cplEsc(u.replace(/^https?:\/\//, ''))}</span><obs-icon name="external-link" size="14" aria-hidden="true"></obs-icon></span></span></a>`
+                 : `<div class="cplref"><span class="t"><span>${cplEsc(u)}</span></span></div>`;
     }).join('') : '<span class="cplmuted">No references</span>'}</div></div>`;
   }
   if (t === 'Controls'){
     const cs = x.ctl || [];
     return `<div class="cplsec cplrs"><h4>Mapped controls <span class="cplcnt">${cs.length}</span></h4><div class="b">${cs.length ? `<div class="cplrbox">${cs.map(c => `<div class="cplctl2">
-      <div class="v"><span>Controls version</span><code class="cplver">${cplEsc(c[0])}</code></div>
+      <div class="v"><span>Controls version</span><obs-tag variant="tag-primary">${cplEsc(c[0])}</obs-tag></div>
       <div class="d"><b>${cplEsc(c[1])}</b><p>${cplEsc(c[2])}</p></div></div>`).join('')}</div>` : '<span class="cplmuted">No control mappings</span>'}</div></div>`;
   }
   const tg = (x.tags || []).map(g => { const k = String(g).indexOf(':'); return k < 0 ? ['', g] : [g.slice(0, k), g.slice(k + 1)]; });
@@ -20016,6 +20097,12 @@ function cplDrBrkBody(d){ const h = cplTreeHTML(d, 'dr', 'cplDrBrkPaint()', true
 function cplDrBrkPaint(){ const d = CPLS.dr && CPL.devs[CPLS.dr.i], el = document.getElementById('cplDrBrk'); if (!d || !el) return; el.innerHTML = cplDrBrkBody(d);
   const b = document.getElementById('cplDrBrkAll'); if (b){ const on = cplDrBrkAllOpen(), t = on ? 'Collapse all' : 'Expand all'; b.innerHTML = cplBrkIc(on); b.setAttribute('data-tip', t); b.setAttribute('aria-label', t); b.disabled = !!(CPLS.drBrkQ || '').trim(); } }
 function cplDrBrkToggleAll(){ const on = !cplDrBrkAllOpen(); cplDrBrkKeys().forEach(k => { CPLS.plOpen[k] = on; }); cplDrBrkPaint(); }
+/* the rule drawer's Assessed resources as CSV (request, 1 Dec 2026): the rows on screen, search applied */
+function cplCsvAssessed(){ if (!CPLS.dr || CPLS.dr.kind !== 'rule') return; const r = CPL.R[CPLS.dr.i], q = (CPLS.drQ || '').toLowerCase();
+  const cell = v => typeof lxCsvCell === 'function' ? lxCsvCell(v) : `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [['device','type','severity','result_status']].concat(CPL.devs.filter(d => !q || d.n.includes(q)).map(d => [d.n, 'Router', d.band, d.st[r.i] === 'P' ? 'Pass' : 'Fail']));
+  if (typeof lxDownload === 'function'){ lxDownload('compliance-rule-resources.csv', rows.map(x => x.map(cell).join(',')).join('\n'), 'text/csv'); toast('Exported ' + (rows.length - 1) + ' resources as CSV'); }
+  else toast('CSV export is not wired on this page'); }
 function cplCsv(which){
   const cell = v => typeof lxCsvCell === 'function' ? lxCsvCell(v) : `"${String(v).replace(/"/g, '""')}"`;
   let rows;
@@ -24065,8 +24152,8 @@ BOARDS['ui_pmg'] = {
      labels and without outline, and the same for the pyramid") - CPU % per monitor, data labels on, no gaps between stages */
   const cpuRows = (P.widgets[gi].find(w => w.title === 'Top Monitor by CPU %') || { items:[] }).items.map(x => [x[1], x[0]]);
   const fp = (type, orient) => ({ t:'tn', title:'Top Monitors by CPU \u00b7 ' + type + ' \u00b7 ' + (orient === 'vertical' ? 'Vertical' : 'Horizontal'), span:5, h:320,
-    tn:{ type, orient, outline:false, legend:orient === 'vertical', legPos:'Right',   /* the two VERTICAL ones carry a legend (30 Nov 2026, later) */ legFs:'Small', values:false, dlabels:true, count:cpuRows.length, order:'Top', ctr:'system.cpu.percent.avg', by:'Monitor', rows:cpuRows, unit:'%', lw:2 },
-    tnq:{ tn:type === 'Funnel' ? 11 : 12, legend:orient === 'vertical', tnLegPos:'Right', tnLegFs:'Small', tnVal:false, tnDl:true, tnCnt:cpuRows.length, tnOrient:orient, tnOutline:false } });
+    tn:{ type, orient, outline:true /* gaps between stages again (request, 1 Dec 2026) */, legend:orient === 'vertical', legPos:'Right',   /* the two VERTICAL ones carry a legend (30 Nov 2026, later) */ legFs:'Small', values:false, dlabels:true, count:cpuRows.length, order:'Top', ctr:'system.cpu.percent.avg', by:'Monitor', rows:cpuRows, unit:'%', lw:2 },
+    tnq:{ tn:type === 'Funnel' ? 11 : 12, legend:orient === 'vertical', tnLegPos:'Right', tnLegFs:'Small', tnVal:false, tnDl:true, tnCnt:cpuRows.length, tnOrient:orient, tnOutline:true } });
   const lab = ws.filter(w => w.t === 'freetext'), keep = ws.filter(w => w.t === 'table');
   lab.forEach(w => { w.rows = 2; });
   /* the labels name the charts beside them, and a note leads the group (30 Nov 2026, later) */

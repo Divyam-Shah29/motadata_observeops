@@ -17399,6 +17399,27 @@ obs-banner.mralimh[hidden]{display:none!important}   /* an author display rule b
 .gpft{margin:auto -16px -20px;padding:16px 28px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:12px}
 .gpft .stbtn{height:42px;padding:0 20px}
 .gpft .stbtn:not(.pri){background:transparent;border-color:var(--page-text-color);color:var(--page-text-color)}
+.gcfw{padding-bottom:0}
+.gcfinfo{margin:0 0 14px;font-size:12.8px;color:var(--text-dim)}.gcfinfo a{color:var(--page-text-color);text-decoration:underline}
+.gcfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,416px));gap:16px 24px;align-items:start}
+.gcfgrid .dpin,.gcfgrid .dpsel{height:40px}
+.gcfh3{margin:26px 0 12px;font-size:18px;font-weight:500;color:var(--page-text-color)}
+.gcfgrp{position:relative;padding:20px;margin-bottom:16px;border-radius:4px;background:color-mix(in srgb,var(--text) 6%,var(--bg))}
+.gcfgh{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-right:40px}
+.gcfgh .dpfi{flex:0 0 min(416px,100%)}
+.gcfgrp .dpin{height:40px;background:color-mix(in srgb,var(--text) 4%,var(--bg))}
+.gcfseg button{height:40px}
+.gcfob{height:42px;padding:0 20px;background:transparent;border-color:var(--page-text-color);color:var(--page-text-color)}
+.gcfh4{margin:22px 0 18px;font-size:16px;font-weight:500;color:var(--page-text-color)}
+.gcfcols{display:grid;grid-template-columns:416px 416px;gap:24px;margin-bottom:6px;font-size:13px;font-weight:500;color:var(--page-text-color)}
+.gcfrow{display:flex;align-items:center;gap:20px;margin-bottom:10px;flex-wrap:wrap}
+.gcfrow .dpfi{flex:0 0 min(416px,100%)}
+.gcfic{display:inline-grid;place-items:center;width:34px;height:34px;border:0;background:transparent;color:var(--page-text-color);cursor:pointer;border-radius:50%}
+.gcfic svg{width:22px;height:22px;fill:currentColor}.gcfic:hover{background:var(--chip)}
+.gcfx{position:absolute;top:14px;right:16px;display:inline-grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:var(--chip);color:var(--text);cursor:pointer}
+.gcfx svg{width:14px;height:14px;fill:currentColor}
+.gcfadd{height:42px;padding:0 12px;width:fit-content;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:transparent;border-color:var(--page-text-color);color:var(--page-text-color)}
+.gcfadd svg{width:18px;height:18px;fill:currentColor}
 .gpp{font-family:var(--numeric-font-family,monospace);font-size:12px;word-break:break-all}
 .gpsim{margin-left:6px;padding:1px 8px;border-radius:4px;background:var(--chip);font-size:11px;font-weight:400;color:var(--text-dim)}
 #dmPth .dmscr{flex:0 0 auto}
@@ -45415,6 +45436,109 @@ function dmPthTest(i){
   toast('Simulated: ' + r.v + ' returned ' + n + ' for ' + d.n);
 }
 ST_PAGES['Monitor Settings › Device Monitor Settings'] = { html: dmHTML };
+
+/* ── Settings › Monitor Settings › gNMI Device Catalog — laid out like the SNMP Device Catalog list (name · vendor · type · used count · system path) ── */
+const GC_SRC = [
+  ['Cisco', '/system/state/hostname', {Switch:['Catalyst 9300','Catalyst 9400','Catalyst 9500','Nexus 9000','Nexus 3000','Nexus 5000','Nexus 7000'], Router:['ASR 9000','ASR 1000','NCS 5500','ISR 4000','Cisco 8000']}],
+  ['Juniper', '/system/state/hostname', {Router:['MX204','MX480','PTX10001','ACX7100'], Switch:['QFX5120','QFX10002','EX4650'], Firewall:['SRX1500','SRX4600']}],
+  ['Arista', '/system/state/hostname', {Switch:['7050X3','7280R3','7500R3','7800R3','7010T','7060X6','7170']}],
+  ['Nokia', '/state/system/name', {Router:['7750 SR-1','7750 SR-7','7250 IXR-R6','7210 SAS'], Switch:['7220 IXR-D2']}],
+  ['Huawei', '/openconfig-system:system/state/hostname', {Router:['NE40E','NE8000','NetEngine 8000 M'], Switch:['CE6857','CE8850','CE12800']}],
+  ['Fortinet', '/system/state/hostname', {Firewall:['FortiGate 60F','FortiGate 100F','FortiGate 200F','FortiGate 600F','FortiGate 1800F']}],
+  ['Palo Alto Networks', '/system/state/hostname', {Firewall:['PA-440','PA-3220','PA-5220']}],
+  ['Dell', '/system/state/hostname', {Switch:['S5248F-ON','Z9264F-ON']}]
+];
+const GC_ROWS = (() => { const out = []; GC_SRC.forEach(([v, path, by]) => Object.keys(by).forEach(t => by[t].forEach(m => out.push({n:v + ' ' + m, v, t, path, used:out.length % 9 === 0 ? (out.length % 4) + 1 : 0})))); return out; })();
+const GC = { f:{vendors:[], vendorsOp:'=', types:[], typesOp:'='}, chips:true, sort:1 };
+STC.pg.gc = { q:'', page:1, size:50 };
+function gcRows(){
+  const P = STC.pg.gc, q = P.q.trim().toLowerCase(), F = GC.f;
+  const rows = GC_ROWS.filter(r => (!q || [r.n, r.v, r.t].some(s => s.toLowerCase().includes(q)))
+    && (!F.vendors.length || (F.vendorsOp === '=') === F.vendors.includes(r.v)) && (!F.types.length || (F.typesOp === '=') === F.types.includes(r.t)));
+  return rows.sort((a, b) => a.n.localeCompare(b.n, undefined, {sensitivity:'base'}) * GC.sort);
+}
+function gcHTML(){
+  const rows = gcRows(), P = STC.pg.gc, F = GC.f, page = rows.slice((P.page - 1) * P.size, P.page * P.size);
+  const chip = (lab, key) => { const vals = F[key], op = F[key + 'Op'], txt = vals.length === 1 ? vals[0] : vals.length ? vals[0] + ', +' + (vals.length - 1) : '';
+    return `<span class="stcchip" onclick="gcChip(event,'${key}')"><span class="f">${lab}</span>${vals.length ? `<span class="op">${op}</span><span class="v" title="${stcEsc(vals.join(', '))}">${stcEsc(txt)}</span><svg class="x" viewBox="0 0 48 48" onclick="event.stopPropagation();gcFilt('${key}',[])"><path fill="currentColor" d="${STC_ICO.times}"/></svg>` : ''}</span>`; };
+  const tr = page.map(r => `<tr><td class="nm" title="${stcEsc(r.n)}">${stcEsc(r.n)}</td><td>${stcEsc(r.v)}</td><td class="ty">${DM_TYPE_IC}</td><td class="c">${stcUsed(r.used)}</td></tr>`).join('');
+  return `<div class="stcbar">${stcSearchHTML('gc')}<span class="stcsp"></span>
+      <button class="stcsq${GC.chips ? ' on' : ''}" data-tip="${GC.chips ? 'Hide filters' : 'Show filters'}" onclick="GC.chips=!GC.chips;stMainPaint()">${stcSvg('filter')}</button>
+      <button class="stbtn pri" onclick="gcCreate()">Create gNMI Device Catalog</button></div>
+    <div class="stcchips${GC.chips ? '' : ' hid'}">${chip('Vendors', 'vendors')}${chip('Types', 'types')}
+      <button class="stcaddf" onclick="gcAddFilter(event)">${stcSvg('plus')}<span>Filter</span></button></div>
+    <div class="stcgridw"><div class="stcscroll"><table class="stcgrid">
+      <colgroup><col style="width:40%"><col style="width:28%"><col style="width:18%"><col style="width:14%"></colgroup>
+      <thead><tr>${stcTh('gNMI Device Catalog Name', {sort:GC.sort, onclick:'GC.sort*=-1;stMainPaint()'})}${stcTh('Vendor', {})}${stcTh('Type', {})}${stcTh('Used Count', {cls:'c'})}</tr></thead>
+      <tbody>${tr || `<tr><td colspan="4"><div class="stcempty">No gNMI device catalogs match.</div></td></tr>`}</tbody></table></div>
+    ${stcPagerHTML('gc', rows.length)}</div>`;
+}
+function gcFilt(key, vals){ GC.f[key] = vals; STC.pg.gc.page = 1; stMainPaint(); }
+function gcChip(ev, key){
+  const F = GC.f, vals = key === 'vendors' ? GC_SRC.map(s => s[0]) : ['Switch', 'Router', 'Firewall'];
+  stcPick(ev.currentTarget, {title:key === 'vendors' ? 'Vendors' : 'Types', items:vals.map(v => ({k:v, t:v})), cur:F[key], multi:true, ops:{cur:F[key + 'Op'], onOp:op => { F[key + 'Op'] = op; if (F[key].length) stMainPaint(); }}, onPick:sel => gcFilt(key, sel), width:240});
+}
+function gcAddFilter(ev){ stcMenu(ev.currentTarget, ['Vendors', 'Types'].map((t, i) => ({t, fn:() => { GC.chips = true; stMainPaint(); setTimeout(() => { const c = document.querySelectorAll('#stMain .stcchip')[i]; c && c.click(); }, 30); }}))); }
+/* ── Create gNMI Device Catalog — a full page laid out like Create SNMP Device Catalog (paths instead of OIDs) ── */
+const GCF_TYPES = ['gNMI Device', 'Switch', 'Router', 'Firewall'];
+let GCF = null;
+const gcfBlank = () => ({ path:'', name:'', vendor:'', type:'gNMI Device', tried:false, groups:[{ name:'', kind:'Scalar', rows:[{ n:'', p:'' }] }] });
+function gcCreate(){
+  GCF = gcfBlank();
+  stFullOpen({ title:'Create gNMI Device Catalog', html: gcfHTML, onClose: () => { GCF = null; } });
+}
+function gcfHTML(){
+  const F = GCF, t = F.tried;
+  const fi = (lab, inner, bad) => `<div class="dpfi${bad ? ' err' : ''}"><span class="dplab req">${lab}</span>${inner}</div>`;
+  const inp = (v, ph, fn) => `<input class="dpin" value="${stcEsc(v)}" placeholder="${stcEsc(ph)}" oninput="${fn}">`;
+  const sel = (v, ph, fn, ic) => `<div class="dpsel" onclick="${fn}(event)">${ic || ''}<span class="v${v ? '' : ' ph'}">${stcEsc(v || ph)}</span>${stcSvg('chevron-down', 'car')}</div>`;
+  const groups = F.groups.map((g, gi) => {
+    const rows = g.rows.map((r, ri) => `<div class="gcfrow">
+        <div class="dpfi"><input class="dpin" value="${stcEsc(r.n)}" placeholder="e.g. system.hostname" oninput="GCF.groups[${gi}].rows[${ri}].n=this.value"></div>
+        <div class="dpfi"><input class="dpin" value="${stcEsc(r.p)}" placeholder="e.g. /system/state/hostname" oninput="GCF.groups[${gi}].rows[${ri}].p=this.value"></div>
+        <button type="button" class="stbtn gcfob" onclick="toast('Choosing a path from the device is not built in this prototype')">Choose Path</button>
+        ${ri === g.rows.length - 1 ? `<button type="button" class="gcfic" data-tip="Add path" onclick="gcfRow(${gi},1)">${stcSvg('plus')}</button>` : `<button type="button" class="gcfic" data-tip="Remove path" onclick="gcfRow(${gi},-${ri + 1})">${stcSvg('times')}</button>`}
+      </div>`).join('');
+    return `<div class="gcfgrp">
+      ${F.groups.length > 1 ? `<button type="button" class="gcfx" data-tip="Remove metric group" onclick="gcfGrp(-${gi + 1})">${stcSvg('times')}</button>` : ''}
+      <div class="gcfgh">
+        ${fi('Metric Group Name', inp(g.name, 'Must be unique within the catalog', `GCF.groups[${gi}].name=this.value`), t && !g.name.trim())}
+        <button type="button" class="stbtn gcfob" onclick="toast('Testing a path group is not built in this prototype')">Test Path Group</button>
+      </div>
+      <h4 class="gcfh4">Path Listing</h4>
+      <div class="gcfcols"><span>Path Name</span><span>Path</span></div>
+      ${rows}
+    </div>`;
+  }).join('');
+  return `<div class="gpw gcfw">
+    <p class="gcfinfo">For more information: <a href="https://docs.motadata.com" target="_blank" rel="noopener">Creating a Custom gNMI Device Catalog</a></p>
+    <div class="gcfgrid">
+      ${fi('Name', inp(F.name, 'Name', 'GCF.name=this.value'), t && !F.name.trim())}
+      ${fi('Device IP', sel(F.path, 'Select', 'gcfIp'), t && !F.path.trim())}
+    </div>
+    <h3 class="gcfh3">Metric Group</h3>
+    ${groups}
+    <button type="button" class="stbtn gcfadd" onclick="gcfGrp(1)">${stcSvg('plus')}<span>Add Metric Group</span></button>
+    <div class="gpft"><button type="button" class="stbtn" onclick="gcfReset()">Reset</button><button type="button" class="stbtn pri" onclick="gcfSave()">Create gNMI Device Catalog</button></div>
+  </div>`;
+}
+function gcfRow(gi, d){ const rs = GCF.groups[gi].rows; if (d > 0) rs.push({ n:'', p:'' }); else rs.splice(-d - 1, 1); stMainPaint(); }
+function gcfGrp(d){ if (d > 0) GCF.groups.push({ name:'', kind:'Scalar', rows:[{ n:'', p:'' }] }); else GCF.groups.splice(-d - 1, 1); stMainPaint(); }
+function gcfReset(){ GCF = gcfBlank(); stMainPaint(); }
+const GCF_IPS = ['192.0.2.10', '192.0.2.11', '192.0.2.21', '198.51.100.5', '198.51.100.12', '198.51.100.40', '203.0.113.7', '203.0.113.25'];
+function gcfIp(ev){ stcPick(ev.currentTarget, { items: GCF_IPS.map(t => ({ k:t, t })), cur:GCF.path, matchWidth:true, onPick:v => { GCF.path = v; stMainPaint(); } }); }
+function gcfVendor(ev){ stcPick(ev.currentTarget, { items: GC_SRC.map(s => ({ k:s[0], t:s[0] })), cur:GCF.vendor, search:false, matchWidth:true, onPick:v => { GCF.vendor = v; stMainPaint(); } }); }
+function gcfType(ev){ stcPick(ev.currentTarget, { items: GCF_TYPES.map(t => ({ k:t, t })), cur:GCF.type, search:false, matchWidth:true, onPick:v => { GCF.type = v; stMainPaint(); } }); }
+function gcfSave(){
+  const F = GCF; F.tried = true;
+  const names = F.groups.map(g => g.name.trim().toLowerCase()).filter(Boolean);
+  if (!F.path.trim() || !F.name.trim() || F.groups.some(g => !g.name.trim())){ stMainPaint(); return toast('Fill in the required fields'); }
+  if (new Set(names).size !== names.length) return toast('Metric group names must be unique within the catalog');
+  if (GC_ROWS.some(r => r.n.toLowerCase() === F.name.trim().toLowerCase())) return toast('A gNMI device catalog named “' + F.name.trim() + '” already exists');
+  GC_ROWS.unshift({ n:F.name.trim(), v:'—', t:'Router', path:F.path.trim(), used:0 });
+  const nm = F.name.trim(); stFullClose(); toast('gNMI device catalog “' + nm + '” created');
+}
+ST_PAGES['Monitor Settings › gNMI Device Catalog'] = { html: gcHTML };
 
 /* ── Settings › Utility › gNMI Path — read a gNMI path from a device (SIMULATED: the prototype reaches no device) ── */
 const GP = { ip:'', port:'57400', timeout:'10', cred:'', path:'/system/state/hostname', res:null, busy:false, want:0 };

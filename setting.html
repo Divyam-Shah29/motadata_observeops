@@ -17351,6 +17351,62 @@ obs-banner.mralimh[hidden]{display:none!important}   /* an author display rule b
 #dpcfForm .dprd.on{border:4px solid var(--page-text-color)}
 #dpcfForm .dpgadv{align-self:flex-start;font-size:12.8px;color:var(--info-text,var(--text));cursor:pointer;text-decoration:underline}
 #dpcfForm .dpgh2{display:grid;grid-template-columns:1fr 1fr 32px;gap:8px;margin-top:8px}
+/* Settings › Monitor Settings › Device Monitor Settings — tabs by device type, Metric Settings and Manage OID / Path drawers */
+.dmtabs{display:flex;gap:24px;border-bottom:1px solid var(--border);margin:0 0 12px}
+.dmtabs.in{margin:0 0 14px}
+.dmtab{border:0;background:transparent;padding:10px 0;font:inherit;font-size:13px;color:var(--text-dim);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;align-items:center;gap:6px}
+.dmtab:hover{color:var(--text)}
+.dmtab.on{color:var(--page-text-color);font-weight:600;border-bottom-color:var(--page-text-color)}
+.dmtab .n{font-size:11px;padding:1px 7px;border-radius:4px;background:var(--chip);color:var(--text-dim)}
+.dmpr{display:inline-block;padding:1px 8px;border-radius:4px;background:var(--chip);font-size:11.5px;color:var(--text-dim)}
+.dmpr.g{background:color-mix(in srgb,var(--chart-indigo,#8b5cf6) 20%,transparent);color:var(--text)}
+.dmst.up{color:var(--green)}.dmst.dn{color:var(--text-dim)}
+.stcdr:has(#dmMs){width:69vw;min-width:640px;max-width:96vw}
+.stcdr:has(#dmPth){width:760px;max-width:96vw}
+#dmMs .dmmt,#dmPth .dmmt{width:100%;border-collapse:collapse;font-size:12.8px}
+.dmmt th{position:sticky;top:0;text-align:left;padding:8px 12px;background:var(--chip);font-size:12.8px;font-weight:600;color:var(--page-text-color)}
+.dmmt td{padding:6px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+#dmMs .dmmt td:nth-child(2) .dpin,#dmMs .dmmt td:nth-child(3) .dpin{width:170px}
+#dmMs .dmmt .stsw{margin-top:0}
+#dmPth .dmpv{font-family:var(--numeric-font-family,monospace);font-size:12px;word-break:break-all}
+#dmPth .dmmt td.act{white-space:nowrap;text-align:right}
+#dmPth .stcib.ok{color:var(--green)}#dmPth .stcib.no{color:var(--red)}
+.dmmod{padding:1px 8px;border-radius:4px;font-size:11.5px;background:color-mix(in srgb,var(--yellow) 22%,transparent)}
+.dmdef{font-size:11.5px;color:var(--text-dim)}
+.dmcnt{margin-top:12px;text-align:right;font-size:12px;color:var(--text-dim)}
+.dmgrid th,.dmgrid td{padding:0 8px;box-sizing:border-box}
+.dmgrid th{height:30px;font-size:12.8px;font-weight:600}
+.dmgrid td{height:40px;font-size:12px}
+.dmgrid td.ck,.dmgrid th.ck{padding:0 8px;text-align:left}
+.dmgrid .stcck{margin:0}
+.dmgrid tr.sel td{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.dmti{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:4px;background:#1fa7e8;color:#fff}
+.dmti svg{width:20px;height:20px}
+.dmmatch{height:35px;padding:0 12px;border:0;border-radius:4px;background:var(--chip);color:var(--text-dim);font:inherit;font-size:12.8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.dmmatch b{font-weight:500;color:var(--text)}.dmmatch svg{width:14px;height:14px;fill:currentColor}
+.dmclr{height:35px;padding:0 12px;border:0;background:transparent;color:var(--text);font:inherit;font-size:12.8px;cursor:pointer}
+#dmPth .dmmt th{background:transparent;border-bottom:1px solid var(--border);font-size:12px;letter-spacing:.2px;padding:10px 12px}
+#dmPth .dmmt th.r{text-align:right}
+#dmPth .dmmt td{border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent);padding:9px 12px}
+#dmPth .stcsearch{margin-bottom:14px}
+/* only the pager moves: it rides the foot of the drawer body (just above the footer); everything else keeps its place and the body still scrolls as before */
+#dmPth{display:flex;flex-direction:column;min-height:100%}
+.gpw{flex:1;display:flex;flex-direction:column;min-height:0}
+.gptt{margin:0 0 20px;font-size:28px;font-weight:500;color:var(--page-text-color)}
+.gpgrid{display:grid;grid-template-columns:repeat(3,350px);gap:22px 40px;align-items:start}
+.gpgrid .dpin,.gpgrid .dpsel{height:40px}
+.gpgrid .gpbtn{align-self:end}.gpgrid .gpbtn .stbtn{height:40px;padding:0 18px;background:transparent;border-color:var(--page-text-color);color:var(--page-text-color)}
+.gpft{margin:auto -16px -20px;padding:16px 28px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:12px}
+.gpft .stbtn{height:42px;padding:0 20px}
+.gpft .stbtn:not(.pri){background:transparent;border-color:var(--page-text-color);color:var(--page-text-color)}
+.gpp{font-family:var(--numeric-font-family,monospace);font-size:12px;word-break:break-all}
+.gpsim{margin-left:6px;padding:1px 8px;border-radius:4px;background:var(--chip);font-size:11px;font-weight:400;color:var(--text-dim)}
+#dmPth .dmscr{flex:0 0 auto}
+#dmPth .stcsearch{flex:0 0 auto;width:260px;max-width:100%}   /* its row-direction flex-basis would otherwise become a 300px height in this column */
+#dmPth .dmpg{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);flex:0 0 auto;position:sticky;bottom:0;background:var(--bg)}
+#dmMs .dmmt th{background:var(--chip);font-weight:500}
+#dmMs .dmmt td{padding:7px 12px;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent)}
+#dmMs .dmtabs{gap:20px}
 .stcdrf:has(#mraFormFt) .mand{font-size:14px;color:var(--page-text-color)}
 #mraFormDs .mradsl,#mycFormDs .mradsl{font-size:14px;line-height:18px;color:var(--neutral-light,var(--text-dim))}
 #mraFormDs .mradsl i,#mycFormDs .mradsl i{margin-left:2px}
@@ -44954,7 +45010,7 @@ function dpFieldsHTML(T){
     const span = (f[3]||{}).wide ? 2 : 1;
     if (used + span > 3){ out.push(row(cells)); cells = []; used = 0; }
     cells.push(dpCell(f)); used += span;
-    if (f[0] === 'cred' && (f[3]||{}).create){ cells.push(`<div class="dpfi btm"><button type="button" class="dpbtn" onclick="dpCredForm()">Create Credential Profile</button></div>`); used++; }
+    if (f[0] === 'cred' && (f[3]||{}).create){ cells.push(`<div class="dpfi btm"><button type="button" class="dpbtn" onclick="dpCredForm('form')">Create Credential Profile</button></div>`); used++; }
     if (used >= 3){ out.push(row(cells)); cells = []; used = 0; }
   });
   if (cells.length){ out.push(row(cells)); cells = []; }
@@ -45082,9 +45138,9 @@ function dpHelpHTML(){
 }
 
 /* ── Create Credential Profile — the live 682px drawer over a blurred backdrop ─────────────── */
-function dpCredForm(){
-  const snmp = !!(DP.f && dpCatOf(DP.f.type) === 'Network');
-  DP.cf = {snmp, name:'', proto:snmp ? 'SNMP V1/V2c' : 'SSH', ver:'', comm:'', wcomm:'', secUser:'', secLvl:'', authProto:'', authPass:'', privProto:'', privPass:'', gMode:'one', gSub:'self', gAuto:true, gSrv:'', gSni:'', gCli:'', gDesc:'', gPort:'', gAdv:false, gTo:'30', gRetry:'0', gHdr:[{k:'', v:''}], user:'', pass:'', key:'', phrase:'', cli:false, ctp:'', ecmd:'', euser:'', epass:'', epp:'', eprompt:'', cmc:'', cpass:'', vrf:'', showPw:false, err:{}, tried:false};
+function dpCredForm(via){
+  const gn = via === 'gnmi' || (via === undefined && !!(DP.cf && DP.cf.fromGp)), snmp = gn || !!(DP.f && dpCatOf(DP.f.type) === 'Network');
+  DP.cf = {snmp, name:'', proto:snmp ? (gn ? 'Gnmi' : 'SNMP V1/V2c') : 'SSH', fromGp:gn, ver:'', comm:'', wcomm:'', secUser:'', secLvl:'', authProto:'', authPass:'', privProto:'', privPass:'', gMode:'one', gSub:'self', gAuto:true, gSrv:'', gSni:'', gCli:'', gDesc:'', gPort:'', gAdv:false, gTo:'30', gRetry:'0', gHdr:[{k:'', v:''}], user:'', pass:'', key:'', phrase:'', cli:false, ctp:'', ecmd:'', euser:'', epass:'', epp:'', eprompt:'', cmc:'', cpass:'', vrf:'', showPw:false, err:{}, tried:false};
   dpCfPaint(true);
 }
 function dpCfPaint(open){
@@ -45174,11 +45230,225 @@ function dpCfSubmit(){
   const rec = {id: DP.creds.reduce((m, x) => Math.max(m, x.id), 0) + 1, n:C.name.trim(), p:C.snmp ? (C.proto === 'Gnmi' ? 'Gnmi' : C.proto === 'SNMP V3' ? 'SNMP v3' : 'SNMP ' + C.ver) : 'SSH', u:C.snmp ? (C.proto === 'Gnmi' ? ({one:'One-Way TLS', mtls:'mTLS', plain:'Plain Text'})[C.gMode] : C.proto === 'SNMP V3' ? C.secUser.trim() : 'community') : C.user.trim()};
   DP.creds.push(rec);
   if (DP.f && Array.isArray(DP.f.v.cred) && !DP.f.v.cred.includes(rec.n)) DP.f.v.cred.push(rec.n);
-  stcDrClose(); if (DP.f) dpRepaint(); toast(`Credential profile “${rec.n}” created and selected`);
+  if (typeof GP !== 'undefined' && GP.want){ GP.cred = rec.n; GP.want = 0; }
+  stcDrClose(); if (DP.f) dpRepaint(); else if (typeof GP !== 'undefined' && GP.cred === rec.n) stMainPaint(); toast(`Credential profile “${rec.n}” created and selected`);
 }
 
 /* ── register the page with the Settings module ───────────────────────────────────────────── */
 ST_PAGES['Discovery Settings › Discovery Profile'] = { html: dpListHTML };
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════
+   `dm*` · Settings › Monitor Settings › Device Monitor Settings (3 Dec 2026)
+   Read off the lab 172.16.14.101 (build 8.2.8): the device list, a row's ⋮ → Metric Settings, and the
+   Manage OID drawer. The list here is tabbed by network device type — Switch · Router · Firewall.
+   BEYOND the live product: a device can be monitored over SNMP or gNMI, and a gNMI device's Manage Path
+   drawer lets a path that returns nothing be corrected per device, reset to the default, or tested.
+   ════════════════════════════════════════════════════════════════════════════════════════════ */
+const DM_TABS = ['Switch', 'Router', 'Firewall'];
+const DM_DEV0 = [
+  {id:1, t:'Switch', n:'cisco_core.example.com', ip:'192.0.2.8', h:'cisco_core.example.com', ic:24, g:['Network','Core'], pr:'SNMP'},
+  {id:2, t:'Switch', n:'cisco2960.example.com', ip:'192.0.2.43', h:'cisco2960.example.com', ic:15, g:['Network','Access'], pr:'gNMI'},
+  {id:3, t:'Switch', n:'device_12_2', ip:'198.51.100.12', h:'ciscostack1.example.com', ic:14, g:['Network > Switch','Access'], pr:'SNMP'},
+  {id:4, t:'Switch', n:'DLink', ip:'192.0.2.46', h:'DLink', ic:2, g:['Network'], pr:'SNMP'},
+  {id:5, t:'Switch', n:'EXOS-VM', ip:'198.51.100.37', h:'EXOS-VM', ic:9, g:['Network','Lab'], pr:'gNMI'},
+  {id:6, t:'Switch', n:'nx-os device', ip:'203.0.113.69', h:'cisconexus', ic:8, g:['Network > Switch','Datacenter'], pr:'gNMI'},
+  {id:7, t:'Switch', n:'ospf3.example.com', ip:'198.51.100.8', h:'ospf3.example.com', ic:7, g:['Network > Router'], pr:'SNMP'},
+  {id:8, t:'Router', n:'edge-rtr-01', ip:'192.0.2.1', h:'edge-rtr-01.example.com', ic:12, g:['Network > Router','Edge'], pr:'gNMI'},
+  {id:9, t:'Router', n:'edge-rtr-02', ip:'192.0.2.2', h:'edge-rtr-02.example.com', ic:12, g:['Network > Router','Edge'], pr:'SNMP'},
+  {id:10, t:'Router', n:'wan-rtr-03', ip:'198.51.100.3', h:'wan-rtr-03.example.com', ic:6, g:['Network > Router','WAN'], pr:'SNMP'},
+  {id:11, t:'Router', n:'core-rtr-04', ip:'203.0.113.4', h:'core-rtr-04.example.com', ic:20, g:['Network > Router','Core'], pr:'gNMI'},
+  {id:12, t:'Firewall', n:'fw-perimeter-01', ip:'192.0.2.250', h:'fw-perimeter-01.example.com', ic:10, g:['Network > Firewall','Perimeter'], pr:'SNMP'},
+  {id:13, t:'Firewall', n:'fw-dmz-02', ip:'198.51.100.251', h:'fw-dmz-02.example.com', ic:8, g:['Network > Firewall','DMZ'], pr:'gNMI'},
+  {id:14, t:'Firewall', n:'fw-branch-03', ip:'203.0.113.252', h:'fw-branch-03.example.com', ic:4, g:['Network > Firewall','Branch'], pr:'SNMP'}
+].map(d => Object.assign({st:'Enable', ov:{}, ms:null}, d));
+/* metric groups — [name, poll, timeout, on, hasPaths]. The Switch list is the live one; Router and Firewall are modelled on it. */
+const DM_M = {
+  Switch: [['Routing Protocol',900,120,1],['Network Device Config',600,60,1],['Spanning Tree Protocol (STP)',1800,60,0],['Switch Port Mapper',1800,240,1],['VLAN',1800,60,1],['Virtual Routing & Forwarding (VRF)',1800,60,0],['Availability',60,1,1],['Network Interface',600,120,1],['Network Connection',600,120,0],['System Info',10800,60,1,1],['CPU & Memory Statistics',300,60,1,1],['Fan Sensor',1500,60,1]],
+  Router: [['Routing Protocol',900,120,1],['Network Device Config',600,60,1],['Availability',60,1,1],['Network Interface',600,120,1],['Network Connection',600,120,0],['System Info',10800,60,1,1],['CPU & Memory Statistics',300,60,1,1],['Fan Sensor',1500,60,1]],
+  Firewall: [['Availability',60,1,1],['Network Interface',600,120,1],['Session Statistics',300,60,1],['VPN Tunnels',600,60,1],['System Info',10800,60,1,1],['CPU & Memory Statistics',300,60,1,1]]
+};
+const DM_IF = [['Interface Traffic',300,60,1,1],['Interface Errors',300,60,1],['Interface Discards',300,60,1],['Interface Utilization',300,60,1],['Interface Speed',3600,60,0]];
+/* the default OIDs (live, for CPU & Memory) and the OpenConfig gNMI paths that carry the same metrics */
+const DM_PATH0 = {
+  'CPU & Memory Statistics': {
+    SNMP: [['.1.3.6.1.4.1.9.9.109.1.1.1.1.26','system.15min.avg.cpu.load.percent'],['.1.3.6.1.4.1.9.9.109.1.1.1.1.24','system.1min.avg.cpu.load.percent'],['.1.3.6.1.4.1.9.9.109.1.1.1.1.7','system.1min.avg.cpu.percent'],['.1.3.6.1.4.1.9.9.109.1.1.1.1.25','system.5min.avg.cpu.load.percent'],['.1.3.6.1.4.1.9.9.109.1.1.1.1.5','system.5min.avg.cpu.percent'],['.1.3.6.1.4.1.9.9.109.1.1.1.1.3','system.cpu.percent'],['.1.3.6.1.4.1.9.2.1.8.0','system.memory.free.bytes'],['.1.3.6.1.4.1.9.3.6.6.0','system.memory.installed.bytes'],['.1.3.6.1.4.1.9.9.48.1.1.1.5.1','system.memory.used.bytes'],['(.1.3.6.1.4.1.9.9.48.1.1.1.5.1*100)/(.1.3.6.1.4.1.9.9.48.1.1.1.5.1+.1.3.6.1.4.1.9.9.48.1.1.1.6.1)','system.memory.used.percent']],
+    gNMI: [['/components/component[name=CPU]/cpu/utilization/state/avg','system.5min.avg.cpu.percent'],['/components/component[name=CPU]/cpu/utilization/state/instant','system.cpu.percent'],['/components/component[name=CPU]/cpu/utilization/state/max','system.cpu.peak.percent'],['/components/component[name=Memory]/state/memory/available','system.memory.free.bytes'],['/components/component[name=Memory]/state/memory/utilized','system.memory.used.bytes'],['/system/memory/state/physical','system.memory.installed.bytes']]
+  },
+  'System Info': {
+    SNMP: [['.1.3.6.1.2.1.1.1.0','system.description'],['.1.3.6.1.2.1.1.3.0','system.uptime.seconds'],['.1.3.6.1.2.1.1.5.0','system.name'],['.1.3.6.1.2.1.1.6.0','system.location'],['.1.3.6.1.2.1.1.4.0','system.contact']],
+    gNMI: [['/system/state/hostname','system.name'],['/system/state/boot-time','system.boot.time'],['/system/state/software-version','system.os.version'],['/system/state/current-datetime','system.time'],['/components/component[name=Chassis]/state/description','system.description']]
+  },
+  'Interface Traffic': {
+    SNMP: [['.1.3.6.1.2.1.31.1.1.1.6','interface.in.bytes'],['.1.3.6.1.2.1.31.1.1.1.10','interface.out.bytes'],['.1.3.6.1.2.1.2.2.1.8','interface.operational.status']],
+    gNMI: [['/interfaces/interface/state/counters/in-octets','interface.in.bytes'],['/interfaces/interface/state/counters/out-octets','interface.out.bytes'],['/interfaces/interface/state/oper-status','interface.operational.status']]
+  }
+};
+const DM = { tab:'Switch', dev:JSON.parse(JSON.stringify(DM_DEV0)), ms:null, pth:null };
+STC.pg.dm = { q:'', page:1, size:50 };
+const dmDev = id => DM.dev.find(d => d.id === id);
+const dmCount = t => DM.dev.filter(d => d.t === t).length;
+/* the list is laid out as the live one: search + squared buttons, the Types / Groups / Status chips with “Match All Filters” and “Clear All”, a checkbox column, MONITOR / IP / HOST / INSTANCES COUNT / GROUPS / TYPE / APPS / STATUS / ACTIONS */
+DM.f = {types:['Switch'], typesOp:'=', groups:[], groupsOp:'=', status:[], statusOp:'='};
+DM.match = 'All'; DM.sort = 1; DM.sel = {}; DM.chips = true; DM.apps = true;
+const DM_TYPE_IC = `<span class="dmti"><svg viewBox="0 0 24 24"><path d="M5 5h4v2H7v2H5zM15 5h4v4h-2V7h-2zM5 15h2v2h2v2H5zM17 15h2v4h-4v-2h2zM8 8l8 8M16 8l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>`;
+function dmRows(){
+  const P = STC.pg.dm, q = P.q.trim().toLowerCase(), F = DM.f;
+  const checks = [['types', d => d.t], ['groups', d => d.g], ['status', d => d.st]].filter(c => F[c[0]].length).map(c => d => { const v = c[1](d), hit = Array.isArray(v) ? v.some(x => F[c[0]].includes(x)) : F[c[0]].includes(v); return F[c[0] + 'Op'] === '=' ? hit : !hit; });
+  let rows = DM.dev.filter(d => (!q || [d.n, d.ip, d.h, d.pr].some(s => s.toLowerCase().includes(q))) && (!checks.length || (DM.match === 'All' ? checks.every(c => c(d)) : checks.some(c => c(d)))));
+  return rows.sort((a, b) => a.n.localeCompare(b.n, undefined, {sensitivity:'base'}) * DM.sort);
+}
+function dmHTML(){
+  const rows = dmRows(), P = STC.pg.dm, F = DM.f, total = rows.length, page = rows.slice((P.page - 1) * P.size, P.page * P.size);
+  const all = page.length && page.every(d => DM.sel[d.id]);
+  const chip = (lab, key) => { const vals = F[key], op = F[key + 'Op'], txt = vals.length === 1 ? vals[0] : vals.length ? vals[0] + ', +' + (vals.length - 1) : '';
+    return `<span class="stcchip" onclick="dmChip(event,'${key}')"><span class="f">${lab}</span>${vals.length ? `<span class="op">${op}</span><span class="v" title="${stcEsc(vals.join(', '))}">${stcEsc(txt)}</span><svg class="x" viewBox="0 0 48 48" onclick="event.stopPropagation();dmFilt('${key}',[])"><path fill="currentColor" d="${STC_ICO.times}"/></svg>` : ''}</span>`; };
+  const any = F.types.length || F.groups.length || F.status.length;
+  const tr = page.map(d => `<tr class="${DM.sel[d.id] ? 'sel' : ''}">
+      <td class="ck"><span class="stcck${DM.sel[d.id] ? ' on' : ''}" onclick="dmSel(${d.id})">${stcSvg('check')}</span></td>
+      <td class="nm" title="${stcEsc(d.n)}">${stcEsc(d.n)}</td><td>${stcEsc(d.ip)}</td><td title="${stcEsc(d.h)}">${stcEsc(d.h)}</td>
+      <td class="c">${stcUsed(d.ic)}</td><td>${stcTags(d.g)}</td>
+      <td><span class="dmpr ${d.pr === 'gNMI' ? 'g' : ''}">${d.pr}</span></td>
+      <td class="ty">${DM_TYPE_IC}</td>${DM.apps ? '<td></td>' : ''}
+      <td><span class="dmst ${d.st === 'Enable' ? 'up' : 'dn'}">${d.st === 'Enable' ? '✓ Enable' : '⊘ Disable'}</span></td>
+      <td><div class="stcact"><button class="stcib" data-tip="Actions" onclick="dmMenu(event,${d.id})">${stcSvg('ellipsis-v')}</button></div></td></tr>`).join('');
+  const n = DM.apps ? 11 : 10;
+  return `<div class="stcbar">${stcSearchHTML('dm')}<span class="stcsp"></span>
+      <button class="stcsq" data-tip="Show / hide the Apps column" onclick="DM.apps=!DM.apps;stMainPaint()">${stcSvg('eye')}</button>
+      <button class="stcsq" data-tip="Export As PDF" onclick="dmExport('PDF')">${stcSvg('export-pdf')}</button>
+      <button class="stcsq" data-tip="Export As CSV" onclick="dmExport('CSV')">${stcSvg('export-csv')}</button>
+      <button class="stcsq${DM.chips ? ' on' : ''}" data-tip="${DM.chips ? 'Hide filters' : 'Show filters'}" onclick="DM.chips=!DM.chips;stMainPaint()">${stcSvg('filter')}</button></div>
+    <div class="stcchips${DM.chips ? '' : ' hid'}">${chip('Types', 'types')}${chip('Groups', 'groups')}${chip('Status', 'status')}
+      <button class="stcaddf" onclick="dmAddFilter(event)">${stcSvg('plus')}<span>Filter</span></button><span class="stcsp"></span>
+      <button class="dmmatch" data-tip="Switch between matching all filters or any" onclick="DM.match=DM.match==='All'?'Any':'All';stMainPaint()">Match <b>${DM.match} Filters</b> ${stcSvg('sync')}</button>
+      ${any ? `<button class="dmclr" onclick="dmClear()">Clear All</button>` : ''}</div>
+    <div class="stcgridw"><div class="stcscroll"><table class="stcgrid dmgrid">
+      <colgroup><col style="width:50px"><col style="width:11%"><col style="width:120px"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:90px"><col style="width:75px">${DM.apps ? '<col style="width:11%">' : ''}<col style="width:150px"><col style="width:120px"></colgroup>
+      <thead><tr><th class="ck"><span class="stcck${all ? ' on' : ''}" onclick="dmSelAll()">${stcSvg('check')}</span></th>${stcTh('Monitor', {sort:DM.sort, onclick:'DM.sort*=-1;stMainPaint()'})}${stcTh('IP', {})}${stcTh('Host', {})}${stcTh('Instances Count', {cls:'c'})}${stcTh('Groups', {})}${stcTh('Protocol', {})}${stcTh('Type', {})}${DM.apps ? stcTh('Apps', {}) : ''}${stcTh('Status', {})}${stcTh('Actions', {cls:'r'})}</tr></thead>
+      <tbody>${tr || `<tr><td colspan="${n}"><div class="stcempty">No monitors match.</div></td></tr>`}</tbody></table></div>
+    ${stcPagerHTML('dm', total)}</div>`;
+}
+function dmSel(id){ DM.sel[id] ? delete DM.sel[id] : DM.sel[id] = 1; stMainPaint(); }
+function dmSelAll(){ const rows = dmRows().slice((STC.pg.dm.page - 1) * STC.pg.dm.size, STC.pg.dm.page * STC.pg.dm.size), all = rows.every(d => DM.sel[d.id]); rows.forEach(d => { all ? delete DM.sel[d.id] : DM.sel[d.id] = 1; }); stMainPaint(); }
+function dmFilt(key, vals){ DM.f[key] = vals; STC.pg.dm.page = 1; stMainPaint(); }
+function dmClear(){ DM.f = {types:[], typesOp:'=', groups:[], groupsOp:'=', status:[], statusOp:'='}; STC.pg.dm.page = 1; stMainPaint(); }
+function dmChip(ev, key){
+  const F = DM.f, titles = {types:'Types', groups:'Groups', status:'Status'};
+  const vals = key === 'types' ? DM_TABS : key === 'status' ? ['Enable', 'Disable'] : [...new Set(DM.dev.flatMap(d => d.g))].sort();
+  stcPick(ev.currentTarget, {title:titles[key], items:vals.map(v => ({k:v, t:v})), cur:F[key], multi:true, ops:{cur:F[key + 'Op'], onOp:op => { F[key + 'Op'] = op; if (F[key].length) stMainPaint(); }}, onPick:sel => dmFilt(key, sel), width:240});
+}
+function dmAddFilter(ev){ stcMenu(ev.currentTarget, ['Types', 'Groups', 'Status'].map((t, i) => ({t, fn:() => { DM.chips = true; stMainPaint(); setTimeout(() => { const c = document.querySelectorAll('#stMain .stcchip')[i]; c && c.click(); }, 30); }}))); }
+function dmExport(kind){
+  const head = ['Monitor', 'IP', 'Host', 'Instances Count', 'Groups', 'Protocol', 'Type', 'Status'], body = dmRows().map(d => [d.n, d.ip, d.h, d.ic, d.g.join('; '), d.pr, d.t, d.st]);
+  if (kind === 'PDF'){ toast('Printing the monitor list — choose “Save as PDF” in the print dialog'); setTimeout(() => window.print(), 260); return; }
+  if (typeof lxDownload !== 'function') return toast('Export as CSV — this page does not write files');
+  const csv = [head].concat(body).map(r => r.map(lxCsvCell).join(',')).join('\r\n'), name = 'device-monitors-' + lxFileStamp() + '.csv';
+  if (!lxDownload(name, csv, 'text/csv')) return toast('The browser blocked the download — open this page over http rather than file://');
+  toast(`Exported ${body.length} monitors to ${name}`);
+}
+function dmMenu(ev, id){
+  const d = dmDev(id);
+  stcMenu(ev.currentTarget, [
+    {t: d.st === 'Enable' ? 'Disable' : 'Enable', ic:'check', fn:() => { d.st = d.st === 'Enable' ? 'Disable' : 'Enable'; stMainPaint(); }},
+    {t:'On Maintenance', ic:'schedule', fn:() => toast('Maintenance is not built in this prototype')},
+    {t:'Schedule Maintenance', ic:'schedule', fn:() => toast('Maintenance is not built in this prototype')},
+    {t:'Metric Settings', ic:'eye', fn:() => dmMsOpen(id)},
+    {t:'Edit', ic:'pencil', fn:() => toast('Editing a monitor is not built in this prototype')},
+    {t:'Delete', ic:'trash-alt', del:true, fn:() => stcConfirm('Delete monitor', `Delete <b>${stcEsc(d.n)}</b>? This cannot be undone.`, 'Delete', () => { DM.dev = DM.dev.filter(x => x.id !== id); stMainPaint(); toast('Monitor deleted'); })}
+  ], {right:true});
+}
+/* ── Metric Settings drawer ── */
+function dmMsOpen(id){
+  const d = dmDev(id), tabs = [d.t, 'Network Interface'];
+  if (!d.ms) d.ms = { [d.t]: DM_M[d.t].map(m => ({n:m[0], poll:m[1], to:m[2], on:m[3], p:m[4] ? m[0] : ''})), 'Network Interface': DM_IF.map(m => ({n:m[0], poll:m[1], to:m[2], on:m[3], p:m[4] ? m[0] : ''})) };
+  DM.ms = { id, tab:d.t, tabs, draft:JSON.parse(JSON.stringify(d.ms)) };
+  dmMsPaint(true);
+}
+function dmMsPaint(open){
+  const M = DM.ms, d = dmDev(M.id), rows = M.draft[M.tab];
+  const tabs = M.tabs.map(t => `<button type="button" class="dmtab${t === M.tab ? ' on' : ''}" onclick="DM.ms.tab='${t}';dmMsPaint()">${t}</button>`).join('');
+  const body = `<div id="dmMs"><div class="dmtabs in">${tabs}</div><table class="dmmt"><thead><tr><th>Metric Name</th><th>Poll Time (sec)</th><th>Time out (sec)</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td>${stcEsc(r.n)}</td><td><input class="dpin" type="number" min="1" value="${r.poll}" oninput="DM.ms.draft['${M.tab}'][${i}].poll=this.value"></td><td><input class="dpin" type="number" min="1" value="${r.to}" oninput="DM.ms.draft['${M.tab}'][${i}].to=this.value"></td>
+      <td><button type="button" class="stsw${r.on ? ' on' : ''}" onclick="DM.ms.draft['${M.tab}'][${i}].on=${r.on ? 0 : 1};dmMsPaint()"><span class="lb">${r.on ? 'ON' : 'OFF'}</span></button></td>
+      <td>${r.p ? `<button type="button" class="stbtn" onclick="dmPthOpen(${i})">${d.pr === 'gNMI' ? 'Manage Path' : 'Manage OID'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+  const foot = `<span class="stcsp"></span><button class="stbtn" onclick="DM.ms.draft=JSON.parse(JSON.stringify(dmDev(DM.ms.id).ms));dmMsPaint()">Reset</button><button class="stbtn pri" onclick="dmMsSave()">Update Metric Settings</button>`;
+  if (open) stcDrOpen('Metric Settings for ' + d.n, body, foot); else { const b = document.getElementById('stcDrB'); const sc = b.scrollTop; b.innerHTML = body; b.scrollTop = sc; }
+}
+function dmMsSave(){ const M = DM.ms; dmDev(M.id).ms = JSON.parse(JSON.stringify(M.draft)); stcDrClose(); toast('Metric settings updated for ' + dmDev(M.id).n); }
+/* ── Manage OID / Manage Path drawer ── */
+function dmKey(d, grp){ return d.pr + '|' + grp; }
+function dmRowsFor(d, grp){ const k = dmKey(d, grp); if (!d.ov[k]) d.ov[k] = DM_PATH0[grp][d.pr].map(r => ({v:r[0], m:r[1], d:r[0]})); return d.ov[k]; }
+function dmPthOpen(i){
+  const M = DM.ms, d = dmDev(M.id), grp = M.draft[M.tab][i].p;
+  DM.pth = { id:d.id, grp, q:'', edit:-1, val:'' };
+  dmPthPaint(true);
+}
+function dmPthPaint(open){
+  const P = DM.pth, d = dmDev(P.id), g = d.pr === 'gNMI', rows = dmRowsFor(d, P.grp), q = P.q.trim().toLowerCase();
+  const list = rows.map((r, i) => ({r, i})).filter(x => !q || x.r.v.toLowerCase().includes(q) || x.r.m.toLowerCase().includes(q));
+  const tr = list.map(({r, i}) => {
+    const ed = P.edit === i, mod = r.v !== r.d;
+    return `<tr><td>${ed ? `<input class="dpin" id="dmPthIn" value="${stcEsc(P.val)}" oninput="DM.pth.val=this.value" onkeydown="if(event.key==='Enter')dmPthOk();if(event.key==='Escape')dmPthNo()">` : `<span class="dmpv">${stcEsc(r.v)}</span>`}</td><td>${stcEsc(r.m)}</td>
+      <td class="act">${ed ? `<button class="stcib ok" data-tip="Save" onclick="dmPthOk()">✓</button><button class="stcib no" data-tip="Cancel" onclick="dmPthNo()">✗</button>` : `<button class="stcib" data-tip="Actions" onclick="dmPthMenu(event,${i})">${stcSvg('ellipsis-v')}</button>`}</td></tr>`;
+  }).join('');
+  const body = `<div id="dmPth"><div class="stcsearch has">${stcSvg('search')}<input placeholder="Search" value="${stcEsc(P.q)}" oninput="DM.pth.q=this.value;dmPthPaint()"></div>
+    <div class="dmscr"><table class="dmmt dmpt"><thead><tr><th>${g ? 'PATH' : 'OID'}</th><th>METRIC ↑</th><th class="r">ACTIONS</th></tr></thead><tbody>${tr || `<tr><td colspan="4"><div class="stcempty">Nothing matches.</div></td></tr>`}</tbody></table></div>
+    <div class="stcpager dmpg"><button class="stcpg" disabled><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM18 6l-7 6 7 6z"/></svg></button><button class="stcpg" disabled><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z"/></svg></button><button class="stcpg on">1</button><button class="stcpg" disabled><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6z"/></svg></button><button class="stcpg" disabled><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM6 6l7 6-7 6z"/></svg></button><span class="stcsize">50${stcSvg('chevron-down')}</span><span>items per page</span><span class="stcpinfo">${list.length ? '1 - ' + list.length : 0} of ${rows.length} items</span></div></div>`;
+  const foot = '';   /* no footer — the pager is the drawer's last row */
+  if (open){ stcDrOpen(g ? 'Manage Path — ' + P.grp : 'OID', body, foot); stcDrBack(() => dmMsPaint(true)); }
+  else { const b = document.getElementById('stcDrB'); b.innerHTML = body; const f = document.getElementById('stcDrF'); f.innerHTML = foot; if (P.edit >= 0){ const i = document.getElementById('dmPthIn'); if (i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } else if (P.q){ const s = b.querySelector('.stcsearch input'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
+}
+function dmPthMenu(ev, i){
+  const P = DM.pth, d = dmDev(P.id), g = d.pr === 'gNMI', rows = dmRowsFor(d, P.grp), r = rows[i];
+  const items = [{t:'Edit', ic:'pencil', fn:() => { P.edit = i; P.val = r.v; dmPthPaint(); }}];
+  if (g){ if (r.v !== r.d) items.push({t:'Reset to default', ic:'restart', fn:() => { r.v = r.d; dmPthPaint(); toast('Path reset to the default'); }}); }
+  items.push({t:'Delete', ic:'trash-alt', del:true, fn:() => { rows.splice(i, 1); dmPthPaint(); }});
+  stcMenu(ev.currentTarget, items, {right:true});
+}
+function dmPthOk(){ const P = DM.pth, d = dmDev(P.id), rows = dmRowsFor(d, P.grp), v = P.val.trim(); if (!v){ toast('The ' + (d.pr === 'gNMI' ? 'path' : 'OID') + ' cannot be empty'); return; } rows[P.edit].v = v; P.edit = -1; dmPthPaint(); }
+function dmPthNo(){ DM.pth.edit = -1; dmPthPaint(); }
+function dmPthResetAll(){ const P = DM.pth, d = dmDev(P.id); delete d.ov[dmKey(d, P.grp)]; P.edit = -1; dmPthPaint(); toast('All paths reset to the defaults'); }
+/* Test path — INFERRED, simulated: the prototype reaches no device. A path equal to the shipped default answers, an edited one is judged by its shape. */
+function dmPthTest(i){
+  const P = DM.pth, d = dmDev(P.id), r = dmRowsFor(d, P.grp)[i];
+  if (!/^\/[\w\-]+(\/[\w\-]+(\[[^\]]+\])?)*$/.test(r.v)) { toast('Test failed: “' + r.v + '” is not a valid gNMI path'); return; }
+  const n = Array.from(r.v).reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
+  toast('Simulated: ' + r.v + ' returned ' + n + ' for ' + d.n);
+}
+ST_PAGES['Monitor Settings › Device Monitor Settings'] = { html: dmHTML };
+
+/* ── Settings › Utility › gNMI Path — read a gNMI path from a device (SIMULATED: the prototype reaches no device) ── */
+const GP = { ip:'', port:'57400', timeout:'10', cred:'', path:'/system/state/hostname', res:null, busy:false, want:0 };
+function gpHTML(){
+  const fi = (lab, req, inner, extra) => `<div class="dpfi"><span class="dplab${req ? ' req' : ''}">${lab}${extra || ''}</span>${inner}</div>`;
+  const inp = (k, ph, type) => `<input class="dpin" type="${type || 'text'}" placeholder="${stcEsc(ph || '')}" value="${stcEsc(GP[k])}" oninput="GP.${k}=this.value">`;
+  const sel = `<div class="dpsel" onclick="gpCred(event)"><span class="v${GP.cred ? '' : ' ph'}">${stcEsc(GP.cred || 'Select')}</span>${stcSvg('chevron-down', 'car')}</div>`;
+  const rows = (GP.res || []).map(r => `<tr><td class="gpp">${stcEsc(r[0])}</td><td>${stcEsc(r[1])}</td></tr>`).join('');
+  return `<div class="gpw"><h2 class="gptt">gNMI Path</h2>
+    <div class="gpgrid">
+      ${fi('IP Address/Host Name', 1, inp('ip', ''))}${fi('Credential Profile', 1, sel)}<div class="gpbtn"><button type="button" class="stbtn" onclick="gpCreate()">Create Credential Profile</button></div>
+      ${fi('Path', 0, inp('path', '/system/state/hostname'))}${fi('Port', 1, inp('port', '', 'number'))}${fi('Timeout', 1, inp('timeout', '', 'number'), `<span class="dpinfo" data-tip="Seconds to wait for the device to answer">${stcSvg('info-circle')}</span>`)}
+    </div>
+    ${GP.res ? `<h5 class="dpgh" style="margin:24px 0 8px">Result <span class="gpsim">simulated</span></h5><table class="dmmt gpres"><thead><tr><th>PATH</th><th>VALUE</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
+    <div class="gpft"><button class="stbtn" onclick="gpReset()">Reset</button><button class="stbtn pri" onclick="gpGet()"${GP.busy ? ' disabled' : ''}>${GP.busy ? 'Testing…' : 'Test'}</button></div></div>`;
+}
+function gpCreate(){ GP.want = 1; dpCredForm('gnmi'); }
+function gpCred(ev){
+  const names = DP.creds.filter(c => c.p === 'Gnmi').map(c => c.n);
+  if (!names.length) return toast('No Gnmi credential profile yet — create one under Discovery Settings › Discovery Profile (Network type)');
+  stcPick(ev.currentTarget, {items:names.map(t => ({k:t, t})), cur:GP.cred, search:false, onPick:v => { GP.cred = v; stMainPaint(); }, matchWidth:true});
+}
+function gpReset(){ Object.assign(GP, {ip:'', port:'57400', timeout:'10', cred:'', path:'/system/state/hostname', res:null, busy:false}); stMainPaint(); }
+function gpGet(){
+  if (!GP.ip.trim() || !GP.path.trim()) return toast('IP/Host and Path are required');
+  if (!/^\/[\w\-]*(\/[\w\-]+(\[[^\]]+\])?)*\/?$/.test(GP.path.trim())) return toast('“' + GP.path.trim() + '” is not a valid gNMI path');
+  GP.busy = true; stMainPaint();
+  setTimeout(() => {
+    const p = GP.path.trim().replace(/\/$/, ''), h = Array.from(p).reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
+    GP.res = /\/$/.test(GP.path.trim()) || p.split('/').length <= 3 ? [[p + '/state/name', 'sample-' + h], [p + '/state/enabled', 'true'], [p + '/state/last-change', String(1700000000 + h)]] : [[p, String(h)]];
+    GP.busy = false; stMainPaint();
+  }, 900);
+}
+ST_PAGES['Utility › gNMI Path'] = { html: gpHTML };
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════
    `ipm*` · Settings › IPAM — copied from ~/Downloads/ipam-standalone.html (28 Sep 2026)

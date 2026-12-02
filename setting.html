@@ -17335,7 +17335,7 @@ obs-banner.mralimh[hidden]{display:none!important}   /* an author display rule b
 #dpcfForm.dpsch .dpfr{column-gap:32px}
 #dpcfForm.dpsch .dpfr{grid-template-columns:repeat(2,minmax(0,1fr))}
 #dpcfForm textarea.dpin{min-height:86px}
-/* Create Credential Profile › Gnmi — modes, certificate fields and advanced settings, as on the OpManager credential form */
+/* Create Credential Profile › gNMI — modes, certificate fields and advanced settings, as on the OpManager credential form */
 #dpcfForm .dpgtabs{display:flex;gap:20px;border-bottom:1px solid var(--border);margin:0 0 -4px}
 #dpcfForm .dpgtab{border:0;background:transparent;padding:8px 0;font:inherit;font-size:12.8px;color:var(--text-dim);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 #dpcfForm .dpgtab.on{color:var(--page-text-color);font-weight:500;border-bottom-color:var(--page-text-color)}
@@ -45140,7 +45140,7 @@ function dpHelpHTML(){
 /* ── Create Credential Profile — the live 682px drawer over a blurred backdrop ─────────────── */
 function dpCredForm(via){
   const gn = via === 'gnmi' || (via === undefined && !!(DP.cf && DP.cf.fromGp)), snmp = gn || !!(DP.f && dpCatOf(DP.f.type) === 'Network');
-  DP.cf = {snmp, name:'', proto:snmp ? (gn ? 'Gnmi' : 'SNMP V1/V2c') : 'SSH', fromGp:gn, ver:'', comm:'', wcomm:'', secUser:'', secLvl:'', authProto:'', authPass:'', privProto:'', privPass:'', gMode:'one', gSub:'self', gAuto:true, gSrv:'', gSni:'', gCli:'', gDesc:'', gPort:'', gAdv:false, gTo:'30', gRetry:'0', gHdr:[{k:'', v:''}], user:'', pass:'', key:'', phrase:'', cli:false, ctp:'', ecmd:'', euser:'', epass:'', epp:'', eprompt:'', cmc:'', cpass:'', vrf:'', showPw:false, err:{}, tried:false};
+  DP.cf = {snmp, name:'', proto:snmp ? (gn ? 'gNMI' : 'SNMP V1/V2c') : 'SSH', fromGp:gn, ver:'', comm:'', wcomm:'', secUser:'', secLvl:'', authProto:'', authPass:'', privProto:'', privPass:'', gMode:'one', gSub:'self', gAuto:true, gSrv:'', gSni:'', gCli:'', gDesc:'', gPort:'', gAdv:false, gTo:'30', gRetry:'0', gHdr:[{k:'', v:''}], user:'', pass:'', key:'', phrase:'', cli:false, ctp:'', ecmd:'', euser:'', epass:'', epp:'', eprompt:'', cmc:'', cpass:'', vrf:'', showPw:false, err:{}, tried:false};
   dpCfPaint(true);
 }
 function dpCfPaint(open){
@@ -45175,13 +45175,13 @@ function dpCfPaint(open){
       <div class="dpgtabs">${tab('one', 'One-Way TLS')}${tab('mtls', 'Certificate Based (mTLS)')}${tab('plain', 'Plain Text')}</div>
       ${noteBox}${client}${server}${adv}`;
   };
-  const snmpRows = C.proto === 'Gnmi' ? gnmiHTML() : v3 ? `<div class="dpfr">${fi('secUser', 'Security User Name', 1, inp('secUser', ''))}${fi('secLvl', 'Security Level', 1, sel('secLvl', ['No Authentication No Privacy','Authentication No Privacy','Authentication Privacy']))}</div>
+  const snmpRows = C.proto === 'gNMI' ? gnmiHTML() : v3 ? `<div class="dpfr">${fi('secUser', 'Security User Name', 1, inp('secUser', ''))}${fi('secLvl', 'Security Level', 1, sel('secLvl', ['No Authentication No Privacy','Authentication No Privacy','Authentication Privacy']))}</div>
     ${lv && lv !== 'No Authentication No Privacy' ? `<div class="dpfr">${fi('authProto', 'Authentication Protocol', 1, sel('authProto', ['MD5','SHA','SHA224','SHA256','SHA384','SHA512']))}${fi('authPass', 'Authentication Password', 1, pwf('authPass'))}</div>` : ''}
     ${lv === 'Authentication Privacy' ? `<div class="dpfr">${fi('privProto', 'Privacy Protocol', 1, sel('privProto', ['DES','AES','AES192C','AES192','AES256C','AES256']))}${fi('privPass', 'Private Password', 1, pwf('privPass'))}</div>` : ''}`
     : `<div class="dpfr">${fi('ver', 'Version', 1, sel('ver', ['v1','v2c']))}${fi('comm', 'Community', 1, pwf('comm'))}</div>
     <div class="dpfr">${fi('wcomm', 'Write Community', 0, pwf('wcomm'))}</div>`;
   const body = `<div class="dpsch" id="dpcfForm">
-    <div class="dpfr">${fi('name', 'Credential Profile Name', 1, inp('name', 'Must be unique'))}${fi('proto', 'Protocol', 1, C.snmp ? sel('proto', ['SNMP V1/V2c','SNMP V3','Gnmi']) : `<div class="dpsel dis"><span class="v">SSH</span>${stcSvg('chevron-down','car')}</div>`)}</div>
+    <div class="dpfr">${fi('name', 'Credential Profile Name', 1, inp('name', 'Must be unique'))}${fi('proto', 'Protocol', 1, C.fromGp ? `<div class="dpsel dis"><span class="v">gNMI</span>${stcSvg('chevron-down','car')}</div>` : C.snmp ? sel('proto', ['SNMP V1/V2c','SNMP V3','gNMI']) : `<div class="dpsel dis"><span class="v">SSH</span>${stcSvg('chevron-down','car')}</div>`)}</div>
     ${C.snmp ? snmpRows : `
     <div class="dpfr">${fi('user', 'User Name', 1, inp('user', 'User Name'))}${fi('pass', 'Password', 0, `<div class="dpnot"><input class="dpin" type="${C.showPw?'text':'password'}" placeholder="Password" value="${dpEsc(C.pass)}" oninput="dpCfIn('pass',this.value)"><button type="button" class="stcib" data-tip="Reset" onclick="dpCfIn('pass','');dpCfPaint()">${stcSvg('lock-alt')}</button><button type="button" class="stcib" data-tip="${C.showPw?'Hide':'Show'}" onclick="DP.cf.showPw=!DP.cf.showPw;dpCfPaint()">${stcSvg('eye')}</button></div>`)}</div>
     <div class="dpfr">${fi('key', 'SSH Key', 0, `<textarea class="dpin" placeholder="Paste the private key" oninput="dpCfIn('key',this.value)">${dpEsc(C.key)}</textarea>`)}${fi('phrase', 'Passphrase', 0, inp('phrase', 'Passphrase', 'password'))}</div>
@@ -45207,7 +45207,7 @@ function dpCfValidate(){
   const n = C.name.trim().toLowerCase();
   if (!n || DP.creds.some(c => c.n.toLowerCase() === n)) C.err.name = 1;
   if (C.snmp){
-    if (C.proto === 'Gnmi'){
+    if (C.proto === 'gNMI'){
       if (C.gMode !== 'plain' && !C.gAuto && !C.gSrv) C.err.gSrv = 1;
       if (C.gMode === 'mtls' && C.gSub === 'ca' && !C.gCli) C.err.gCli = 1;
     }
@@ -45227,7 +45227,7 @@ function dpCfValidate(){
 function dpCfTest(){ const C = DP.cf; C.tried = true; if (!dpCfValidate()){ dpCfPaint(); return; } toast(`“${C.name.trim()}” is complete — the live Test connects to a device; this prototype does not`); }
 function dpCfSubmit(){
   const C = DP.cf; C.tried = true; if (!dpCfValidate()){ dpCfPaint(); return; }
-  const rec = {id: DP.creds.reduce((m, x) => Math.max(m, x.id), 0) + 1, n:C.name.trim(), p:C.snmp ? (C.proto === 'Gnmi' ? 'Gnmi' : C.proto === 'SNMP V3' ? 'SNMP v3' : 'SNMP ' + C.ver) : 'SSH', u:C.snmp ? (C.proto === 'Gnmi' ? ({one:'One-Way TLS', mtls:'mTLS', plain:'Plain Text'})[C.gMode] : C.proto === 'SNMP V3' ? C.secUser.trim() : 'community') : C.user.trim()};
+  const rec = {id: DP.creds.reduce((m, x) => Math.max(m, x.id), 0) + 1, n:C.name.trim(), p:C.snmp ? (C.proto === 'gNMI' ? 'gNMI' : C.proto === 'SNMP V3' ? 'SNMP v3' : 'SNMP ' + C.ver) : 'SSH', u:C.snmp ? (C.proto === 'gNMI' ? ({one:'One-Way TLS', mtls:'mTLS', plain:'Plain Text'})[C.gMode] : C.proto === 'SNMP V3' ? C.secUser.trim() : 'community') : C.user.trim()};
   DP.creds.push(rec);
   if (DP.f && Array.isArray(DP.f.v.cred) && !DP.f.v.cred.includes(rec.n)) DP.f.v.cred.push(rec.n);
   if (typeof GP !== 'undefined' && GP.want){ GP.cred = rec.n; GP.want = 0; }
@@ -45433,8 +45433,8 @@ function gpHTML(){
 }
 function gpCreate(){ GP.want = 1; dpCredForm('gnmi'); }
 function gpCred(ev){
-  const names = DP.creds.filter(c => c.p === 'Gnmi').map(c => c.n);
-  if (!names.length) return toast('No Gnmi credential profile yet — create one under Discovery Settings › Discovery Profile (Network type)');
+  const names = DP.creds.filter(c => c.p === 'gNMI').map(c => c.n);
+  if (!names.length) return toast('No gNMI credential profile yet — create one under Discovery Settings › Discovery Profile (Network type)');
   stcPick(ev.currentTarget, {items:names.map(t => ({k:t, t})), cur:GP.cred, search:false, onPick:v => { GP.cred = v; stMainPaint(); }, matchWidth:true});
 }
 function gpReset(){ Object.assign(GP, {ip:'', port:'57400', timeout:'10', cred:'', path:'/system/state/hostname', res:null, busy:false}); stMainPaint(); }

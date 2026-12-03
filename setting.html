@@ -45178,21 +45178,19 @@ function dpCfPaint(open){
     const file = (k, lab, req) => fi(k, lab, req, `<div class="dpnot"><input class="dpin" readonly value="${dpEsc(C[k])}" onclick="dpGFile('${k}')"><button type="button" class="stbtn" onclick="dpGFile('${k}')">Browse</button></div><div class="dpgfmt">File format: .cer,.der,.crt,.pfx,.truststore,.keystore,.jks,.pem</div>`);
     const note = {
       one: `<b>One-Way TLS:</b> Client verified server, server checks credentials. Common for initial setups with username/password authentication.`,
-      mtls: '',
-      plain: `<b>Insecure Mode Warning:</b> This mode provides NO encryption or authentication. Traffic is sent in plain text. Use ONLY for lab testing on isolated network.`
+      mtls: ''
     }[m];
     const noteBox = note ? `<div class="dpgnote${m === 'plain' ? ' warn' : ''}">${note}</div>` : '';
-    const client = m !== 'mtls' ? '' : `<div class="dpgrad"><label onclick="dpGSet('gSub','self')"><span class="dprd${C.gSub === 'self' ? ' on' : ''}"></span>Self-Signed Mode</label><label onclick="dpGSet('gSub','ca')"><span class="dprd${C.gSub === 'ca' ? ' on' : ''}"></span>External CA</label></div>
-      <h5 class="dpgh">Client Certificate Details</h5>
-      ${C.gSub === 'self' ? `<div class="dpgnote plain"><span><b>Self-Signed Mode:</b> Use this certificate to configure mTLS authentication on your network devices. Import it into your device's trusted certificate store.</span><button type="button" class="stbtn" onclick="toast('The client certificate is not generated in this prototype')">Download</button></div>` : `<div class="dpfr">${file('gCli', 'Client Certificate', 1)}</div>`}`;
+    const client = m !== 'mtls' ? '' : `<h5 class="dpgh">Client Certificate Details</h5>
+      <div class="dpfr">${file('gCli', 'Client Certificate', 1)}</div>`;
     const server = m === 'plain' ? '' : `<h5 class="dpgh">Server Certificate Details</h5>
       ${chk('gAuto', 'Auto Fetch', 'Automatically retrieves the certificate directly from the devices during discovery and uses it to establish a trusted TLS relationship.')}
       ${C.gAuto ? '' : `<div class="dpfr">${file('gSrv', 'Server Certificate', 1)}${fi('gSni', 'Hostname Override (SNI)', 0, inp('gSni', ''))}</div>`}`;
     const hdr = C.gHdr.map((h, i) => `<div class="dpgh2"><input class="dpin" placeholder="Header Key" value="${dpEsc(h.k)}" oninput="DP.cf.gHdr[${i}].k=this.value"><input class="dpin" placeholder="Header Value" value="${dpEsc(h.v)}" oninput="DP.cf.gHdr[${i}].v=this.value"><button type="button" class="stcib" data-tip="${i === C.gHdr.length - 1 ? 'Add header' : 'Remove header'}" onclick="${i === C.gHdr.length - 1 ? 'dpGHdrAdd()' : `dpGHdrDel(${i})`}">${i === C.gHdr.length - 1 ? '+' : '&times;'}</button></div>`).join('');
-    const adv = `<a class="dpgadv" onclick="dpGSet('gAdv',!DP.cf.gAdv)">Advanced Settings</a>
-      ${C.gAdv ? `<div class="dpfr">${fi('gTo', 'Time Out (sec)', 0, inp('gTo', '', 'number'))}${fi('gRetry', 'Retry', 0, inp('gRetry', '', 'number'))}</div>
-      <h5 class="dpgh">Custom Headers</h5>${hdr}` : ''}`;
-    return `<div class="dpfr">${fi('gDesc', 'Description', 0, inp('gDesc', ''))}${fi('gPort', 'Port Number', 0, inp('gPort', '', 'number'))}</div>
+    const adv = `<h5 class="dpgh">Advanced Settings</h5>
+      <div class="dpfr">${fi('gTo', 'Time Out (sec)', 0, inp('gTo', '', 'number'))}${fi('gRetry', 'Retry', 0, inp('gRetry', '', 'number'))}</div>
+      <h5 class="dpgh">Custom Headers</h5>${hdr}`;
+    return `<div class="dpfr">${fi('gDesc', 'Description', 0, inp('gDesc', ''))}${fi('gPort', 'Port Number', 1, inp('gPort', '', 'number'))}</div>
       <div class="dpgtabs">${tab('one', 'One-Way TLS')}${tab('mtls', 'Certificate Based (mTLS)')}${tab('plain', 'Plain Text')}</div>
       ${noteBox}${client}${server}${adv}`;
   };
@@ -45229,8 +45227,9 @@ function dpCfValidate(){
   if (!n || DP.creds.some(c => c.n.toLowerCase() === n)) C.err.name = 1;
   if (C.snmp){
     if (C.proto === 'gNMI'){
+      if (!String(C.gPort).trim()) C.err.gPort = 1;
       if (C.gMode !== 'plain' && !C.gAuto && !C.gSrv) C.err.gSrv = 1;
-      if (C.gMode === 'mtls' && C.gSub === 'ca' && !C.gCli) C.err.gCli = 1;
+      if (C.gMode === 'mtls' && !C.gCli) C.err.gCli = 1;
     }
     else if (C.proto === 'SNMP V3'){
       if (!C.secUser.trim()) C.err.secUser = 1; if (!C.secLvl) C.err.secLvl = 1;

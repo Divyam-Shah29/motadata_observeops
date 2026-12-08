@@ -15619,6 +15619,8 @@ html[data-theme="light"] .licx,html[data-theme="light"] .lic4:not(.lic5){--licen
 /* a row of up to three fields — the live grid is 173 / 245 / 241 on a 744px form, 28px apart */
 .dpfr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;margin-bottom:14px}
 .dpfr.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
+/* the Protocol (SNMP | gNMI) row: the two boxes take only the width they need, so the Port field starts right after them */
+.dpfr:has(> #dpfi-proto){grid-template-columns:max-content minmax(0,1fr) minmax(0,1fr)}
 .dpsegs{grid-column:2 / -1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 12px;min-width:0}
 .dpfi{min-width:0}
 .dpfi.wide{grid-column:1 / span 2}
@@ -44509,7 +44511,7 @@ const DP_FORMS = {
   'Google Cloud': dpF({sec:'Discovery Parameters Of Google Cloud', grid:[...DP_COLLECT, DP_GROUPS, DP_CRED, DP_TAGS],
     params:[['down','Discover Down instances','sw',{val:false}], DP_PING, ['res','Resources to be Monitored','multi',{ph:'Select', opts:['Compute Engine','Cloud SQL','Cloud Storage','GKE','Load Balancing']}]]}),
   'Network': dpF({sec:'Discovery Parameters', grid:[DP_TARGET, ...DP_COLLECT, DP_GROUPS, DP_CRED, ['ncm','Network Config Management','sw',{val:false}], DP_TAGS],
-    params:[['port','SNMP Port','num',{req:1, val:161}], ['retry','Retry Count','num',{req:1, val:2}], DP_PING, ['ifd','Interface Discovery','sw',{val:true}]],
+    params:[['proto','Protocol','seg',{req:1, opts:['SNMP','gNMI'], val:'SNMP'}], ['port','SNMP Port','num',{req:1, val:161}], ['retry','Retry Count','num',{req:1, val:2}], DP_PING, ['ifd','Interface Discovery','sw',{val:true}]],
     extra:[['Topology', [['topo','Run Topology','sw',{val:false}]]]]}),
   'Cisco Catalyst SD-WAN': dpF({sec:'Discovery Parameters of Cisco Catalyst SD-WAN', grid:[['url','URL Endpoint','text',{req:1, ph:'Enter text'}], ...DP_COLLECT, DP_GROUPS, DP_CRED, DP_TAGS], params:[['retry','Retry Count','num',{req:1, val:2}], DP_PING]}),
   'Cisco Meraki': dpF({sec:'Discovery Parameters of Cisco Meraki', grid:[['url','URL Endpoint','text',{req:1, ph:'Enter text'}], ...DP_COLLECT, DP_GROUPS, DP_CRED, DP_TAGS], params:[['retry','Retry Count','num',{req:1, val:2}], DP_PING]}),
@@ -44626,6 +44628,42 @@ const DP_HELP = [
     ['ul',[['The Actions lets you decide what to do after setting up your discovery profile.'],['You can save the setup to run later, start discovery right away, or schedule it to run at a specific time.'],['There’s also an option to reset all the entered details if you want to start again from scratch.']]]]}
 ];
 const DP_HELP_LINK = 'https://docs.motadata.com/observeops-docs/Adding%20and%20Managing%20Devices/discovery-profile/adding-servers';
+/* the Help Card for the Network type with Protocol = gNMI (request, 8 Dec 2026). Written for this prototype, not harvested from the live product:
+   the vendor list and the checks come from the vendor gNMI guides and the OpenConfig authentication note we read. Discovery Mechanisms
+   (Collector, Groups, Tags, Ping Check, Notifications, Actions) is the same as the Linux card apart from its first line. */
+const DP_HELP_GNMI = [
+  {t:'Supported Platforms', open:true, b:[
+    ['p','Motadata ObserveOps discovers network devices that run a gNMI server (gRPC Network Management Interface).'],
+    ['ul',[['b','Vendors with gNMI:',' Cisco (IOS XE, IOS XR, NX-OS), Arista EOS, Juniper Junos, Nokia (SR Linux, SR OS), NVIDIA Cumulus, Dell Enterprise SONiC'],['b','Requirement:',' the software release must support gNMI and the gNMI server must be enabled on the device. Some vendors need a license or a separate package.']]]]},
+  {t:'Network & Connectivity Requirements', open:true, b:[
+    ['p','Use the following steps to validate Master/Collector connectivity with the gNMI device.'],
+    ['h','1. Ping / ICMP Verification (If Ping Check Is Enabled)'],
+    ['p2','If Ping Check is enabled in the Discovery Profile, confirm ICMP reachability.'],
+    ['l','Test ICMP:'], ['code','ping <Target-IP>'],
+    ['h','2. Port Connectivity Check'],
+    ['p2','Validate that the Master/Collector can reach the gNMI port on the device. 9339 is the registered gNMI port, but vendors use others (Cisco IOS XE ran its plain-text server on 50052 and its TLS server on 9339 in our test). Use the port set in the profile.'],
+    ['l','For Windows Deployment'], ['code','tnc -ComputerName <Target-IP> -Port 9339'],
+    ['l','For Linux Deployment'], ['code','nc -zv <Target-IP> 9339'],
+    ['l','If connectivity fails:'], ['p2','Verify that firewalls, network ACLs and any device-side management filters allow TCP to the gNMI port, and that the gNMI server is running on the device.'],
+    ['h','3. TLS Check (One-Way TLS and mTLS)'],
+    ['p2','Confirm the device presents a certificate and that its name matches the name you connect with.'],
+    ['code','openssl s_client -connect <Target-IP>:9339 -servername <Device-Hostname>'],
+    ['p2','If the certificate holds only a hostname and the Collector connects by IP, set the Hostname Override (SNI) in the credential profile to that hostname.'],
+    ['h','4. Capabilities Check'],
+    ['p2','A successful Capabilities call proves the port, TLS, login and gNMI service all work. It also lists the models the device supports.'],
+    ['code',"gnmic -a <Target-IP>:9339 -u <username> -p '<password>' --skip-verify capabilities"],
+    ['p2','For a plain-text server, use --insecure instead of --skip-verify.']]},
+  {t:'Credential Requirements and Permissions', open:false, b:[
+    ['p','You can select an existing Credential Profile from the dropdown or create a new one using the ‘Create Credential Profile’ button. Choose gNMI as the protocol.'],
+    ['h','Security Modes'],
+    ['ul',[['b','Plain Text:',' no encryption. Use only in a lab, because the username and password cross the network readable.'],['b','One-Way TLS:',' the Collector verifies the device certificate. This is the usual choice.'],['b','Certificate Based (mTLS):',' the device also verifies a client certificate from the Collector.']]],
+    ['h','Login'],
+    ['ul',[['gNMI devices read the username and password from the request headers named username and password. Use an account with read-only access that is allowed to use gNMI.'],['Add any other header the device needs in Custom Headers.']]],
+    ['h','Certificates'],
+    ['ul',[['The device needs a server certificate installed and bound to its gNMI service. Some devices, such as Cisco IOS XE, refuse gNMI calls until an administrator-installed certificate is bound.'],['Use Auto Fetch to read the certificate from the device during discovery, or upload the CA certificate (not a private key) as the Server Certificate.']]]]},
+  Object.assign({}, DP_HELP[3], {b: [['p','Motadata supports network devices that expose gNMI for the discovery.']].concat(DP_HELP[3].b.slice(1))})
+];
+const DP_HELP_GNMI_LINK = 'https://docs.motadata.com/observeops-docs/Adding%20and%20Managing%20Devices/credential-profile/';
 
 /* what a seeded row's icon says about its form: the create page's TYPE plus any sub-kind or
    vendor/model the type's own segmented control carries. Read by Edit to prefill the form. */
@@ -44981,7 +45019,8 @@ function dpType(t){
 }
 /* one field cell */
 function dpCell(f){
-  const F = DP.f, [k, lab, kind, o0] = f, o = o0 || {}, v = F.v[k], err = !!F.err[k];
+  const F = DP.f, [k, lab0, kind, o0] = f, o = o0 || {}, v = F.v[k], err = !!F.err[k];
+  const lab = (k === 'port' && F.v.proto === 'gNMI') ? lab0.replace('SNMP', 'gNMI') : lab0;
   const L = `<span class="dplab${o.req?' req':''}">${dpEsc(lab)}${o.info ? `<span class="dpinfo" data-tip="${dpEsc(o.info)}">${stcSvg('info-circle')}</span>` : ''}</span>`;
   const wrap = (inner, cls) => `<div class="dpfi${cls?' '+cls:''}${err?' err':''}" id="dpfi-${k}">${inner}</div>`;
   const sel = (txt, ph, on) => `<div class="dpsel" onclick="${on}"><span class="v${txt?'':' ph'}">${txt ? dpEsc(txt) : ph}</span>${stcSvg('chevron-down','car')}</div>`;
@@ -45059,7 +45098,11 @@ function dpRepaint(){
   if (s('.dpform')) s('.dpform').scrollTop = a; if (s('.dprail')) s('.dprail').scrollTop = b;
 }
 function dpIn(k, v){ const F = DP.f; F.v[k] = v; if (F.tried){ dpValidate(k); const el = document.getElementById('dpfi-' + k); if (el) el.classList.toggle('err', !!F.err[k]); } }
-function dpSet(k, v){ const F = DP.f; F.v[k] = v; if (k === 'tmode' && v !== 'CSV' && /\.csv$/i.test(F.v.target || '')) F.v.target = ''; if (F.tried) dpValidate(k); dpRepaint(); }
+/* the Network type's Protocol (SNMP | gNMI): the Port box shows that protocol's default (SNMP 161, gNMI 9339, the registered gNMI port);
+   a port the user typed themselves is left alone */
+const DP_PROTO_PORT = {SNMP:'161', gNMI:'9339'};
+function dpSet(k, v){ const F = DP.f; if (k === 'proto' && DP_PROTO_PORT[v]){ const cur = String(F.v.port == null ? '' : F.v.port); if (cur === '' || Object.values(DP_PROTO_PORT).includes(cur)) F.v.port = DP_PROTO_PORT[v]; if (F.tried) dpValidate('port'); }
+  F.v[k] = v; if (k === 'tmode' && v !== 'CSV' && /\.csv$/i.test(F.v.target || '')) F.v.target = ''; if (F.tried) dpValidate(k); dpRepaint(); }
 function dpTog(k, btn){ const F = DP.f; F.v[k] = !F.v[k]; btn.classList.toggle('on', F.v[k]); btn.setAttribute('aria-checked', F.v[k]); btn.querySelector('.lb').textContent = F.v[k] ? 'ON' : 'OFF'; }
 function dpFieldDef(k){ const T = DP_FORMS[DP.f.type]; if (k === 'target' || k === 'tmode') return dpFields(T).find(f => f[2] === 'target'); return dpFields(T).find(f => f[0] === k) || (k === 'name' ? DP_COMMON_HEAD[0] : null); }
 function dpValidate(k){
@@ -45152,16 +45195,18 @@ function dpHelpBody(b){
   }).join('');
 }
 function dpHelpHTML(){
-  const F = DP.f;
-  return `<h4 class="dphh">Discovery Help Card</h4>${F.type !== 'Linux / Unix' ? `<div class="dphnote">Showing the Linux / Unix card — this prototype harvested one help card; the live text differs per type.</div>` : ''}
-    ${DP_HELP.map((h, i) => `<div class="dphc${F.help[i]?' open':''}"><div class="dphch" onclick="dpHelpTog(${i})"><span>${dpEsc(h.t)}</span>${stcSvg('chevron-right','car')}</div><div class="dphcb">${dpHelpBody(h.b)}</div></div>`).join('')}
-    <div class="dphmore">For more information: <a href="${DP_HELP_LINK}" target="_blank" rel="noopener noreferrer">Discovery Profile${stcSvg('external-link')}</a></div>`;
+  const F = DP.f, gn = F.type === 'Network' && F.v.proto === 'gNMI', HELP = gn ? DP_HELP_GNMI : DP_HELP;
+  return `<h4 class="dphh">Discovery Help Card</h4>${gn ? `<div class="dphnote">gNMI card — written for this prototype from the vendor gNMI guides, not harvested from the live product.</div>` : F.type !== 'Linux / Unix' ? `<div class="dphnote">Showing the Linux / Unix card — this prototype harvested one help card; the live text differs per type.</div>` : ''}
+    ${HELP.map((h, i) => `<div class="dphc${F.help[i]?' open':''}"><div class="dphch" onclick="dpHelpTog(${i})"><span>${dpEsc(h.t)}</span>${stcSvg('chevron-right','car')}</div><div class="dphcb">${dpHelpBody(h.b)}</div></div>`).join('')}
+    <div class="dphmore">For more information: <a href="${gn ? DP_HELP_GNMI_LINK : DP_HELP_LINK}" target="_blank" rel="noopener noreferrer">${gn ? 'Credential Profile' : 'Discovery Profile'}${stcSvg('external-link')}</a></div>`;
 }
 
 /* ── Create Credential Profile — the live 682px drawer over a blurred backdrop ─────────────── */
 function dpCredForm(via){
   const gn = via === 'gnmi' || (via === undefined && !!(DP.cf && DP.cf.fromGp)), snmp = gn || !!(DP.f && dpCatOf(DP.f.type) === 'Network');
-  DP.cf = {snmp, name:'', proto:snmp ? (gn ? 'gNMI' : 'SNMP V1/V2c') : 'SSH', fromGp:gn, ver:'', comm:'', wcomm:'', secUser:'', secLvl:'', authProto:'', authPass:'', privProto:'', privPass:'', gMode:'one', gSub:'self', gAuto:true, gSrv:'', gSni:'', gCli:'', gDesc:'', gPort:'', gAdv:false, gTo:'30', gRetry:'0', gHdr:[{k:'', v:''}], user:'', pass:'', key:'', phrase:'', cli:false, ctp:'', ecmd:'', euser:'', epass:'', epp:'', eprompt:'', cmc:'', cpass:'', vrf:'', showPw:false, err:{}, tried:false};
+  /* opened from the discovery form with Protocol = gNMI: gNMI is preselected, and the dropdown stays changeable */
+  const formGn = via === 'form' && !!(DP.f && DP.f.v && DP.f.v.proto === 'gNMI');
+  DP.cf = {snmp, name:'', proto:snmp ? ((gn || formGn) ? 'gNMI' : 'SNMP V1/V2c') : 'SSH', fromGp:gn, ver:'', comm:'', wcomm:'', secUser:'', secLvl:'', authProto:'', authPass:'', privProto:'', privPass:'', gMode:'one', gSub:'self', gAuto:true, gSrv:'', gSni:'', gCli:'', gDesc:'', gPort:'', gAdv:false, gTo:'30', gRetry:'0', gHdr:[{k:'', v:''}], user:'', pass:'', key:'', phrase:'', cli:false, ctp:'', ecmd:'', euser:'', epass:'', epp:'', eprompt:'', cmc:'', cpass:'', vrf:'', showPw:false, err:{}, tried:false};
   dpCfPaint(true);
 }
 function dpCfPaint(open){

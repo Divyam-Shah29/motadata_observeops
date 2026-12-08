@@ -45190,7 +45190,9 @@ function dpCfPaint(open){
     const adv = `<h5 class="dpgh">Advanced Settings</h5>
       <div class="dpfr">${fi('gTo', 'Time Out (sec)', 0, inp('gTo', '', 'number'))}${fi('gRetry', 'Retry', 0, inp('gRetry', '', 'number'))}</div>
       <h5 class="dpgh">Custom Headers</h5>${hdr}`;
-    return `<div class="dpgtabs">${tab('one', 'One-Way TLS')}${tab('mtls', 'Certificate Based (mTLS)')}${tab('plain', 'Plain Text')}</div>
+    const modeName = {one:'One-Way TLS', mtls:'Certificate Based (mTLS)', plain:'Plain Text'};
+    const modeSel = `<div class="dpfr">${fi('gMode', 'Security Mode', 1, `<div class="dpsel" onclick="dpGModePick(event)"><span class="v">${modeName[m]}</span>${stcSvg('chevron-down','car')}</div>`)}</div>`;
+    return `${modeSel}
       ${noteBox}${client}${server}${adv}`;
   };
   const snmpRows = C.proto === 'gNMI' ? gnmiHTML() : v3 ? `<div class="dpfr">${fi('secUser', 'Security User Name', 1, inp('secUser', ''))}${fi('secLvl', 'Security Level', 1, sel('secLvl', ['No Authentication No Privacy','Authentication No Privacy','Authentication Privacy']))}</div>
@@ -45215,6 +45217,7 @@ function dpCfPaint(open){
 }
 function dpCfIn(k, v){ const C = DP.cf; C[k] = v; if (C.tried){ dpCfValidate(); const el = document.getElementById('dpcf-' + k); if (el) el.classList.toggle('err', !!C.err[k]); } }
 function dpCfPick(ev){ stcPick(ev.currentTarget, {items:['SCP','SFTP','TFTP','FTP'].map(t => ({k:t, t})), cur:DP.cf.ctp, search:false, onPick:v => { DP.cf.ctp = v; dpCfPaint(); }, matchWidth:true}); }
+function dpGModePick(ev){ const nm = {one:'One-Way TLS', mtls:'Certificate Based (mTLS)', plain:'Plain Text'}, rev = {}; Object.keys(nm).forEach(k => rev[nm[k]] = k); stcPick(ev.currentTarget, {items:Object.keys(nm).map(k => ({k:nm[k], t:nm[k]})), cur:nm[DP.cf.gMode], search:false, onPick:v => dpGSet('gMode', rev[v]), matchWidth:true}); }
 function dpGSet(k, v){ DP.cf[k] = v; if (k === 'gMode' || k === 'gSub' || k === 'gAuto'){ DP.cf.err = {}; } dpCfPaint(); }
 function dpGFile(k){ const i = document.createElement('input'); i.type = 'file'; i.accept = '.cer,.der,.crt,.pfx,.truststore,.keystore,.jks,.pem'; i.onchange = () => { if (i.files[0]){ DP.cf[k] = i.files[0].name; if (DP.cf.err) delete DP.cf.err[k]; dpCfPaint(); } }; i.click(); }
 function dpGHdrAdd(){ DP.cf.gHdr.push({k:'', v:''}); dpCfPaint(); }

@@ -17403,8 +17403,9 @@ obs-banner.mralimh[hidden]{display:none!important}   /* an author display rule b
 .gpft .stbtn:not(.pri){background:transparent;border-color:var(--page-text-color);color:var(--page-text-color)}
 .gcfw{padding-bottom:0}
 .gcfinfo{margin:0 0 14px;font-size:12.8px;color:var(--text-dim)}.gcfinfo a{color:var(--page-text-color);text-decoration:underline}
-.gcfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,416px));gap:16px 24px;align-items:start}
+.gcfgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,300px) auto;gap:16px 24px;align-items:start}
 .gcfgrid .dpin,.gcfgrid .dpsel{height:40px}
+.gcfcr{display:flex;gap:10px;align-items:flex-end}
 .gcfh3{margin:26px 0 12px;font-size:18px;font-weight:500;color:var(--page-text-color)}
 .gcfgrp{position:relative;padding:20px;margin-bottom:16px;border-radius:4px;background:color-mix(in srgb,var(--text) 6%,var(--bg))}
 .gcfgh{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-right:40px}
@@ -45297,7 +45298,8 @@ function dpCfSubmit(){
   DP.creds.push(rec);
   if (DP.f && Array.isArray(DP.f.v.cred) && !DP.f.v.cred.includes(rec.n)) DP.f.v.cred.push(rec.n);
   if (typeof GP !== 'undefined' && GP.want){ GP.cred = rec.n; GP.want = 0; }
-  stcDrClose(); if (DP.f) dpRepaint(); else if (typeof GP !== 'undefined' && GP.cred === rec.n) stMainPaint(); toast(`Credential profile “${rec.n}” created and selected`);
+  const gcfPick = typeof GCF !== 'undefined' && GCF && GCF.want; if (gcfPick){ GCF.cred = rec.n; GCF.want = 0; }
+  stcDrClose(); if (gcfPick) stMainPaint(); else if (DP.f) dpRepaint(); else if (typeof GP !== 'undefined' && GP.cred === rec.n) stMainPaint(); toast(`Credential profile “${rec.n}” created and selected`);
 }
 
 /* ── register the page with the Settings module ───────────────────────────────────────────── */
@@ -45527,7 +45529,7 @@ function gcAddFilter(ev){ stcMenu(ev.currentTarget, ['Vendors', 'Types'].map((t,
 /* ── Create gNMI Device Catalog — a full page laid out like Create SNMP Device Catalog (paths instead of OIDs) ── */
 const GCF_TYPES = ['gNMI Device', 'Switch', 'Router', 'Firewall'];
 let GCF = null;
-const gcfBlank = () => ({ path:'', name:'', vendor:'', type:'gNMI Device', tried:false, groups:[{ name:'', kind:'Scalar', rows:[{ n:'', p:'' }] }] });
+const gcfBlank = () => ({ path:'', cred:'', name:'', vendor:'', type:'gNMI Device', tried:false, groups:[{ name:'', kind:'Scalar', rows:[{ n:'', p:'' }] }] });
 function gcCreate(){
   GCF = gcfBlank();
   stFullOpen({ title:'Create gNMI Device Catalog', html: gcfHTML, onClose: () => { GCF = null; } });
@@ -45560,6 +45562,7 @@ function gcfHTML(){
     <div class="gcfgrid">
       ${fi('Name', inp(F.name, 'Name', 'GCF.name=this.value'), t && !F.name.trim())}
       ${fi('Device IP', sel(F.path, 'Select', 'gcfIp'), t && !F.path.trim())}
+      ${fi('Credential Profile', `<div class="gcfcr"><div style="flex:none;width:200px">${sel(F.cred, 'Select', 'gcfCred')}</div><button type="button" class="stbtn" style="height:40px;white-space:nowrap" onclick="gcfNewCred()">Create Credential Profile</button></div>`, t && !F.cred)}
     </div>
     <h3 class="gcfh3">Metric Group</h3>
     ${groups}
@@ -45572,15 +45575,22 @@ function gcfGrp(d){ if (d > 0) GCF.groups.push({ name:'', kind:'Scalar', rows:[{
 function gcfReset(){ GCF = gcfBlank(); stMainPaint(); }
 const GCF_IPS = ['192.0.2.10', '192.0.2.11', '192.0.2.21', '198.51.100.5', '198.51.100.12', '198.51.100.40', '203.0.113.7', '203.0.113.25'];
 function gcfIp(ev){ stcPick(ev.currentTarget, { items: GCF_IPS.map(t => ({ k:t, t })), cur:GCF.path, matchWidth:true, onPick:v => { GCF.path = v; stMainPaint(); } }); }
+/* gNMI profiles only — an SNMP or SSH profile cannot read a gNMI path, so it is not offered */
+function gcfCred(ev){
+  const names = DP.creds.filter(c => c.p === 'gNMI').map(c => c.n);
+  if (!names.length) return toast('No gNMI credential profile yet — create one under Discovery Settings › Discovery Profile (Network type)');
+  stcPick(ev.currentTarget, { items: names.map(t => ({ k:t, t })), cur:GCF.cred, search:false, matchWidth:true, onPick:v => { GCF.cred = v; stMainPaint(); } });
+}
+function gcfNewCred(){ GCF.want = 1; dpCredForm('gnmi'); }
 function gcfVendor(ev){ stcPick(ev.currentTarget, { items: GC_SRC.map(s => ({ k:s[0], t:s[0] })), cur:GCF.vendor, search:false, matchWidth:true, onPick:v => { GCF.vendor = v; stMainPaint(); } }); }
 function gcfType(ev){ stcPick(ev.currentTarget, { items: GCF_TYPES.map(t => ({ k:t, t })), cur:GCF.type, search:false, matchWidth:true, onPick:v => { GCF.type = v; stMainPaint(); } }); }
 function gcfSave(){
   const F = GCF; F.tried = true;
   const names = F.groups.map(g => g.name.trim().toLowerCase()).filter(Boolean);
-  if (!F.path.trim() || !F.name.trim() || F.groups.some(g => !g.name.trim())){ stMainPaint(); return toast('Fill in the required fields'); }
+  if (!F.path.trim() || !F.cred || !F.name.trim() || F.groups.some(g => !g.name.trim())){ stMainPaint(); return toast('Fill in the required fields'); }
   if (new Set(names).size !== names.length) return toast('Metric group names must be unique within the catalog');
   if (GC_ROWS.some(r => r.n.toLowerCase() === F.name.trim().toLowerCase())) return toast('A gNMI device catalog named “' + F.name.trim() + '” already exists');
-  GC_ROWS.unshift({ n:F.name.trim(), v:'—', t:'Router', path:F.path.trim(), used:0 });
+  GC_ROWS.unshift({ n:F.name.trim(), v:'—', t:'Router', path:F.path.trim(), cred:F.cred, used:0 });
   const nm = F.name.trim(); stFullClose(); toast('gNMI device catalog “' + nm + '” created');
 }
 ST_PAGES['Monitor Settings › gNMI Device Catalog'] = { html: gcHTML };

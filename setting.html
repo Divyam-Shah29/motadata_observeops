@@ -45196,7 +45196,7 @@ function dpHelpBody(b){
 }
 function dpHelpHTML(){
   const F = DP.f, gn = F.type === 'Network' && F.v.proto === 'gNMI', HELP = gn ? DP_HELP_GNMI : DP_HELP;
-  return `<h4 class="dphh">Discovery Help Card</h4>${gn ? `<div class="dphnote">gNMI card — written for this prototype from the vendor gNMI guides, not harvested from the live product.</div>` : F.type !== 'Linux / Unix' ? `<div class="dphnote">Showing the Linux / Unix card — this prototype harvested one help card; the live text differs per type.</div>` : ''}
+  return `<h4 class="dphh">Discovery Help Card</h4>${gn ? `<div class="dphnote">Showing the gNMI card — this prototype wrote one gNMI help card; the live text may differ.</div>` : F.type !== 'Linux / Unix' ? `<div class="dphnote">Showing the Linux / Unix card — this prototype harvested one help card; the live text differs per type.</div>` : ''}
     ${HELP.map((h, i) => `<div class="dphc${F.help[i]?' open':''}"><div class="dphch" onclick="dpHelpTog(${i})"><span>${dpEsc(h.t)}</span>${stcSvg('chevron-right','car')}</div><div class="dphcb">${dpHelpBody(h.b)}</div></div>`).join('')}
     <div class="dphmore">For more information: <a href="${gn ? DP_HELP_GNMI_LINK : DP_HELP_LINK}" target="_blank" rel="noopener noreferrer">${gn ? 'Credential Profile' : 'Discovery Profile'}${stcSvg('external-link')}</a></div>`;
 }

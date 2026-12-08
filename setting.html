@@ -17155,6 +17155,9 @@ obs-banner.mralimh[hidden]{display:none!important}   /* an author display rule b
 .mrati.lg svg{width:21px;height:21px}
 .mrati.lg.q{font-size:18px}
 .stcdr.mrawide{width:935px}
+.stcdr:has(#gcfChT){width:70vw;max-width:70vw}
+.gcfmod{cursor:pointer}.gcfmod:hover td{background:rgba(127,127,127,.10)}
+.gcft{padding:6px 0 10px 18px}.gcft details{margin-left:16px}.gcft summary{cursor:pointer;padding:2px 0}.gcfl{display:flex;gap:16px;padding:2px 6px 2px 16px;cursor:pointer;border-radius:3px}.gcfl:hover{background:rgba(127,127,127,.14)}.gcfl .p{color:var(--text-dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcfn{color:var(--text-dim);font-size:12.5px;padding:4px 0}   /* gNMI Device Catalog > Choose Path: 70% of the window */
 .mrapkft{display:flex;align-items:center;width:100%}.mrapkft obs-banner{flex:0 1 auto;max-width:100%}
 .stcdrf:has(#mraPkFt){border-top:0}
 .mralead{margin:0 0 14px;font-size:12.8px;color:var(--text-dim);line-height:19px}
@@ -44564,7 +44567,8 @@ const DP_CREDS0 = [
   {id:4, n:'Edge_Firewall', p:'SNMP v2c', u:'public'}, {id:5, n:'ops-admin', p:'WinRM', u:'administrator'}, {id:6, n:'linux creds-4', p:'SSH', u:'observe'},
   {id:7, n:'ibm_ubuntu', p:'SSH', u:'ubuntu'}, {id:8, n:'198.51.100.71', p:'SSH', u:'root'}, {id:9, n:'tryyy', p:'SSH', u:'test'},
   {id:10, n:'Analyst PC', p:'WinRM', u:'analyst'}, {id:11, n:'linux creds-2', p:'SSH', u:'observe'}, {id:12, n:'linux creds-3', p:'SSH', u:'observe'},
-  {id:13, n:'linux creds-1', p:'SSH', u:'observe'}, {id:14, n:'203.0.113.71', p:'SSH', u:'root'}
+  {id:13, n:'linux creds-1', p:'SSH', u:'observe'}, {id:14, n:'203.0.113.71', p:'SSH', u:'root'},
+  {id:15, n:'gNMI-Catalyst-Example', p:'gNMI', u:'One-Way TLS'}   /* example gNMI profile (request, 8 Dec 2026), so the gNMI-only dropdowns are not empty; a gNMI row shows its security mode, as a created one does */
 ];
 const DP_COLLECTORS = ['motadata'];
 /* the category a type is filed under, for the Groups default (live: picking Linux pre-fills
@@ -45529,7 +45533,7 @@ function gcAddFilter(ev){ stcMenu(ev.currentTarget, ['Vendors', 'Types'].map((t,
 /* ── Create gNMI Device Catalog — a full page laid out like Create SNMP Device Catalog (paths instead of OIDs) ── */
 const GCF_TYPES = ['gNMI Device', 'Switch', 'Router', 'Firewall'];
 let GCF = null;
-const gcfBlank = () => ({ path:'', cred:'', name:'', vendor:'', type:'gNMI Device', tried:false, groups:[{ name:'', kind:'Scalar', rows:[{ n:'', p:'' }] }] });
+const gcfBlank = () => ({ path:'', cred:'', cap:null, busy:false, name:'', vendor:'', type:'gNMI Device', tried:false, groups:[{ name:'', kind:'Scalar', rows:[{ n:'', p:'' }] }] });
 function gcCreate(){
   GCF = gcfBlank();
   stFullOpen({ title:'Create gNMI Device Catalog', html: gcfHTML, onClose: () => { GCF = null; } });
@@ -45543,7 +45547,7 @@ function gcfHTML(){
     const rows = g.rows.map((r, ri) => `<div class="gcfrow">
         <div class="dpfi"><input class="dpin" value="${stcEsc(r.n)}" placeholder="e.g. system.hostname" oninput="GCF.groups[${gi}].rows[${ri}].n=this.value"></div>
         <div class="dpfi"><input class="dpin" value="${stcEsc(r.p)}" placeholder="e.g. /system/state/hostname" oninput="GCF.groups[${gi}].rows[${ri}].p=this.value"></div>
-        <button type="button" class="stbtn gcfob" onclick="toast('Choosing a path from the device is not built in this prototype')">Choose Path</button>
+        <button type="button" class="stbtn gcfob" onclick="gcfChoose(${gi},${ri})">Choose Path</button>
         ${ri === g.rows.length - 1 ? `<button type="button" class="gcfic" data-tip="Add path" onclick="gcfRow(${gi},1)">${stcSvg('plus')}</button>` : `<button type="button" class="gcfic" data-tip="Remove path" onclick="gcfRow(${gi},-${ri + 1})">${stcSvg('times')}</button>`}
       </div>`).join('');
     return `<div class="gcfgrp">
@@ -45562,7 +45566,7 @@ function gcfHTML(){
     <div class="gcfgrid">
       ${fi('Name', inp(F.name, 'Name', 'GCF.name=this.value'), t && !F.name.trim())}
       ${fi('Device IP', sel(F.path, 'Select', 'gcfIp'), t && !F.path.trim())}
-      ${fi('Credential Profile', `<div class="gcfcr"><div style="flex:none;width:200px">${sel(F.cred, 'Select', 'gcfCred')}</div><button type="button" class="stbtn" style="height:40px;white-space:nowrap" onclick="gcfNewCred()">Create Credential Profile</button></div>`, t && !F.cred)}
+      ${fi('Credential Profile', `<div class="gcfcr"><div style="flex:none;width:200px">${sel(F.cred, 'Select', 'gcfCred')}</div><button type="button" class="stbtn" style="height:40px;white-space:nowrap" onclick="gcfNewCred()">Create Credential Profile</button><button type="button" class="stbtn pri" style="height:40px" onclick="gcfRun()"${F.busy ? ' disabled' : ''}>${F.busy ? 'Running…' : 'Run'}</button></div>`, t && !F.cred)}
     </div>
     <h3 class="gcfh3">Metric Group</h3>
     ${groups}
@@ -45581,6 +45585,390 @@ function gcfCred(ev){
   if (!names.length) return toast('No gNMI credential profile yet — create one under Discovery Settings › Discovery Profile (Network type)');
   stcPick(ev.currentTarget, { items: names.map(t => ({ k:t, t })), cur:GCF.cred, search:false, matchWidth:true, onPick:v => { GCF.cred = v; stMainPaint(); } });
 }
+/* Run — the live button sends a gNMI Capabilities request to the Device IP with the chosen credential profile and keeps the reply;
+   Choose Path then lists it. This prototype reaches no device, so the reply is the Catalyst 9300 Capabilities output pasted by the user (SAMPLE) */
+function gcfRun(){
+  const F = GCF; if (!F.path.trim() || !F.cred) return toast('Select a Device IP and a gNMI credential profile first');
+  F.busy = true; stMainPaint();
+  setTimeout(() => {
+    if (GCF !== F) return;
+    F.cap = GCF_CAP;
+    F.busy = false; stMainPaint();
+  }, 900);
+}
+/* Capabilities of the sample device (a Catalyst 9300-24T, IOS XE 17.15): name|org|version per line. X = Cisco-IOS-XE-<name> by Cisco Systems, Inc.; C/S/Y = Cisco; O = OpenConfig; N/D/F/R = IETF groups; A = IANA */
+const GCF_CAP_ORG = { C:'Cisco Systems, Inc.', S:'Cisco Systems', Y:'Cisco', O:'OpenConfig working group', N:'IETF NETMOD (NETCONF Data Modeling Language) Working Group', D:'IETF NETMOD (Netmod Working Group) Working Group', F:'IETF NETCONF (Network Configuration) Working Group', R:'IETF Routing Area Working Group (rtgwg)', A:'IANA' };
+const GCF_CAP = { ver:'0.7.0', enc:['JSON', 'JSON_IETF', 'PROTO'], models: `X|aaa-actions-rpc|2022-11-01
+X|aaa-events|2022-11-01
+X|aaa-oper|2024-07-01
+X|aaa-types|2024-07-10
+X|acl-oper|2022-11-01
+X|app-hosting-cfg|2022-11-01
+X|app-hosting-oper|2023-03-01
+X|arp-oper|2022-11-01
+X|ios-common-oper|2022-11-01
+X|bfd-oper|2022-11-01
+X|bgp-actions-rpc|2022-11-01
+X|bgp-common-oper|2022-11-01
+X|bgp-oper|2022-11-01
+X|bgp-route-oper|2022-11-01
+X|boot-integrity-oper|2022-11-01
+X|breakout-port-oper|2022-11-01
+X|cable-diag-oper|2022-11-01
+X|cdp-oper|2023-11-01
+X|cellwan-oper|2024-03-01
+X|cfm-oper|2022-11-01
+X|checkpoint-archive-oper|2022-11-01
+X|cloud-services-cfg|2024-07-01
+X|cloud-services-oper|2024-03-01
+X|cloud-services-rpc|2024-07-01
+X|common-types|2023-11-01
+X|crypto-actions-rpc|2022-11-01
+X|crypto-oper|2023-07-01
+X|crypto-pki-events|2023-11-01
+X|crypto-pki-oper|2022-11-01
+X|device-hardware-oper|2024-07-10
+X|dhcp-oper|2024-03-01
+X|dhcp-security-track-server-oper|2024-07-10
+X|dmi-common-types|2022-11-01
+X|dns-oper|2023-11-01
+X|eem-oper|2023-11-01
+X|efp-oper|2022-11-01
+X|eigrp-oper|2022-11-01
+X|environment-oper|2024-03-01
+X|ethernet-rpc|2022-11-01
+X|event-history-types|2022-11-01
+X|fib-events|2022-11-01
+X|fib-oper|2022-11-01
+X|flow-monitor-oper|2022-11-01
+X|gir-oper|2022-11-01
+X|gnmi-cfg|2024-07-01
+X|gnss-oper|2023-03-01
+X|grpc-tunnel-cfg|2023-03-01
+X|ha-oper|2022-11-01
+X|hsrp-events|2022-11-01
+X|hsrp-oper|2022-11-01
+X|identity-oper|2022-11-01
+X|install-event-types|2024-08-01
+X|install-events|2022-11-01
+X|install-oper|2024-03-01
+X|install-oper-types|2022-11-01
+X|install-rpc|2022-11-01
+X|interfaces-oper|2024-07-01
+X|ios-events-oper|2024-03-01
+X|utd-common-oper|2024-03-01
+X|ip-sla-events|2022-11-01
+X|ip-sla-oper|2023-11-01
+X|ipv6-oper|2022-11-01
+X|isis-oper|2022-11-01
+X|l2tp-oper|2022-11-01
+X|l2vpn-oper|2023-03-01
+X|lacp-oper|2024-03-01
+X|linecard-oper|2022-11-01
+X|lisp-oper|2024-07-01
+X|livetools-actions-rpc|2024-07-10
+X|livetools-common-types|2024-07-10
+X|livetools-oper|2024-07-20
+X|lldp-oper|2024-07-01
+X|logging-ios-actions-rpc|2023-03-01
+X|loop-detect-events|2024-03-01
+X|macsec-oper|2022-11-01
+X|matm-events|2024-03-01
+X|matm-oper|2022-11-01
+X|mcast-events|2024-07-01
+X|mdt-capabilities-oper|2022-11-01
+X|mdt-common-defs|2023-11-01
+X|mdt-cfg|2023-11-01
+X|mdt-oper|2022-11-01
+X|mdt-oper-v2|2023-11-01
+X|mdt-stats-oper|2022-11-01
+X|memory-oper|2022-11-01
+X|meraki-connect-oper|2024-08-01
+X|mka-oper|2022-11-01
+X|mlppp-oper|2022-11-01
+X|mpls-forwarding-oper|2022-11-01
+X|mpls-ldp-oper|2022-11-01
+X|mpls-te-oper|2022-11-01
+X|mroute-oper|2022-11-01
+X|msdp-oper|2023-07-01
+X|nat-oper|2022-11-01
+X|ncch-cfg|2022-11-01
+X|ncch-oper|2022-11-01
+X|netconf-diag-oper|2022-11-01
+X|netconf-diag-rpc|2022-11-01
+X|ntp-oper|2022-11-01
+X|nve-oper|2024-07-01
+X|ospf-common|2022-11-01
+X|ospf-events|2022-11-01
+X|ospf-oper|2022-11-01
+X|perf-measure-events|2024-03-01
+X|perf-measure-oper|2024-07-10
+X|pim-oper|2022-11-01
+X|platform-common-oper|2022-11-01
+X|platform-events-oper|2022-11-01
+X|platform-oper|2023-03-01
+X|platform-software-events|2022-11-01
+X|platform-software-oper|2024-07-20
+X|poe-health-oper|2022-11-01
+X|poe-oper|2024-07-10
+X|port-bounce-events|2024-07-01
+X|port-bounce-rpc|2024-07-20
+X|port-security-rpc|2022-11-01
+X|ppp-oper|2022-11-01
+X|process-cpu-oper|2022-11-01
+X|process-memory-oper|2022-11-01
+X|psecure-oper|2022-11-01
+X|sm-enum-types|2022-11-01
+X|sm-events-oper|2022-11-01
+X|spanning-tree-events|2024-03-01
+X|spanning-tree-oper|2024-07-01
+X|stack-member-oper|2023-11-01
+X|stack-mgr-events-oper|2023-11-01
+X|stack-oper|2023-11-01
+X|stack-power-rpc|2023-11-01
+X|stacking-oper|2022-11-01
+X|switch-cp-svl-oper|2022-11-01
+X|switch-dp-mac-learning-oper|2022-11-01
+X|switch-dp-punt-inject-oper|2022-11-01
+X|switch-dp-resources-oper|2022-11-01
+X|switch-ptp-dp-oper|2023-03-01
+X|switch-ptp-oper|2023-03-01
+X|switchport-oper|2024-03-01
+X|system-integrity-oper|2022-11-01
+X|tcam-oper|2023-07-01
+X|tech-support-events|2023-11-01
+X|tech-support-rpc|2023-11-01
+X|trace-events|2022-11-01
+X|trace-rpc|2022-11-01
+X|transceiver-oper|2023-11-01
+X|trustsec-oper|2022-11-01
+X|tunnel-oper|2022-11-01
+X|tunnel-types|2024-07-20
+X|udld-events|2024-03-01
+X|udld-oper|2024-03-01
+X|umbrella-oper|2022-11-01
+X|utd-actions-rpc|2022-11-01
+X|utd-oper|2024-03-01
+X|verify-events|2022-11-01
+X|verify-rpc|2022-11-01
+X|vlan-oper|2022-11-01
+X|vrf-oper|2022-11-01
+X|vrrp-oper|2022-11-01
+X|vrrp-types|2022-11-01
+X|xcopy-events|2022-11-01
+X|xcopy-rpc|2024-08-01
+X|yang-interfaces-cfg|2024-07-01
+X|yang-interfaces-oper|2023-07-01
+C|cisco-xe-ietf-ip-deviation|2016-08-10
+C|cisco-xe-ietf-ipv4-unicast-routing-deviation|2015-09-11
+C|cisco-xe-ietf-ipv6-unicast-routing-deviation|2015-09-11
+C|cisco-xe-ietf-ospf-deviation|2018-02-09
+C|cisco-xe-ietf-routing-deviation|2016-07-09
+C|cisco-xe-ietf-routing-ext|2024-03-01
+C|cisco-xe-openconfig-acl-deviation|2017-08-25
+Y|cisco-xe-openconfig-acl-ext|1.0.2
+C|cisco-xe-openconfig-aft-deviation|2018-12-05
+C|cisco-xe-openconfig-bgp-deviation|2024-03-01
+C|cisco-xe-openconfig-bgp-policy-deviation|2017-07-24
+C|cisco-xe-openconfig-evpn-deviation|2024-07-01
+C|cisco-xe-openconfig-if-ethernet-ext|2017-10-30
+C|cisco-xe-openconfig-if-ip-deviation|2017-03-04
+C|cisco-xe-openconfig-if-poe-deviation|2021-10-29
+C|cisco-xe-openconfig-interfaces-deviation|2018-08-21
+C|cisco-xe-openconfig-interfaces-ext|2018-07-14
+C|cisco-xe-openconfig-isis-deviation|2018-12-05
+C|cisco-xe-openconfig-isis-policy-deviation|2020-07-30
+C|cisco-xe-openconfig-lldp-deviation|2018-07-25
+C|cisco-xe-openconfig-local-routing-deviation|2020-09-20
+C|cisco-xe-openconfig-mpls-deviation|2019-06-27
+C|cisco-xe-openconfig-network-instance-deviation|2023-10-13
+C|cisco-xe-openconfig-network-instance-l2-deviation|2023-11-01
+C|cisco-xe-openconfig-openflow-deviation|2019-07-01
+S|cisco-xe-openconfig-platform-ext|2023-06-06
+C|cisco-xe-openconfig-rib-bgp-ext|2016-11-30
+O|openconfig-bgp-types|5.3.1
+C|cisco-xe-openconfig-routing-policy-deviation|2017-03-30
+C|cisco-xe-openconfig-segment-routing-deviation|2018-12-05
+S|cisco-xe-openconfig-spanning-tree-deviation|2017-08-21
+S|cisco-xe-openconfig-spanning-tree-ext|2017-10-24
+Y|cisco-xe-openconfig-system-ext|1.0.2
+C|cisco-xe-openconfig-system-grpc-deviation|2021-10-22
+S|cisco-xe-openconfig-vlan-ext|2017-06-14
+C|cisco-xe-switching-cat9k-openconfig-system-deviation|2018-07-01
+C|cisco-xe-switching-openconfig-if-ethernet-deviation|2021-07-01
+C|cisco-xe-switching-openconfig-interfaces-deviation|2018-12-12
+S|cisco-xe-switching-openconfig-lacp-deviation|2022-08-25
+C|cisco-xe-switching-openconfig-platform-deviation|2021-09-20
+S|cisco-xe-switching-openconfig-vlan-deviation|2017-03-17
+O|openconfig-inet-types|0.3.1
+A|iana-if-type|2014-05-08
+D|ietf-diffserv-action|2015-04-07
+D|ietf-diffserv-classifier|2015-04-07
+D|ietf-diffserv-policy|2015-04-07
+D|ietf-diffserv-target|2015-04-07
+N|ietf-interfaces|2014-05-08
+N|ietf-ipv6-unicast-routing|2015-05-25
+N|ietf-ip|2014-06-16
+N|ietf-interfaces-ext|
+N|ietf-ipv4-unicast-routing|2015-05-25
+S|ietf-key-chain|2015-02-24
+F|ietf-netconf-acm|2012-02-22
+S|ietf-ospf|2015-03-09
+N|ietf-routing|2015-05-25
+R|ietf-routing-types|2017-02-27
+O|openconfig-policy-types|2.0.1
+O|openconfig-spanning-tree-types|0.2.1
+O|openconfig-aaa|0.5.0
+O|openconfig-aaa-types|0.4.1
+O|openconfig-acl|1.0.0
+O|openconfig-yang-types|0.2.1
+O|openconfig-interfaces|2.3.0
+O|openconfig-packet-match-types|1.0.0
+O|openconfig-aft|2.2.0
+O|openconfig-aft-network-instance|0.3.1
+O|openconfig-aft-types|1.1.0
+O|openconfig-alarm-types|0.2.1
+O|openconfig-alarms|0.1.0
+O|openconfig-bfd|0.2.2
+O|openconfig-types|0.6.0
+O|openconfig-bgp|9.1.0
+O|openconfig-bgp-policy|6.1.0
+O|openconfig-evpn|0.5.0
+O|openconfig-evpn-types|0.2.0
+O|openconfig-extensions|2020-06-16
+O|openconfig-if-aggregate|2.3.0
+O|openconfig-if-ethernet|2.8.1
+O|openconfig-if-ip|2.3.0
+O|openconfig-if-ip-ext|2.3.0
+O|openconfig-if-poe|0.1.0
+O|openconfig-if-types|0.2.1
+O|openconfig-igmp|0.2.0
+O|openconfig-igmp-types|0.1.1
+O|openconfig-vlan|1.0.2
+O|openconfig-vlan-types|1.0.2
+O|openconfig-platform-transceiver|0.5.0
+O|openconfig-isis|0.2.1
+O|openconfig-isis-lsdb-types|0.2.1
+O|openconfig-isis-policy|0.2.1
+O|openconfig-isis-types|0.2.1
+O|openconfig-keychain|0.4.0
+O|openconfig-keychain-types|0.2.0
+O|openconfig-lacp|1.1.1
+O|openconfig-license|0.2.0
+O|openconfig-lldp|0.2.1
+O|openconfig-lldp-types|0.1.0
+O|openconfig-local-routing|1.0.0
+O|openconfig-macsec|0.1.0
+O|openconfig-macsec-types|0.1.0
+O|openconfig-messages|0.0.1
+O|openconfig-system-logging|0.3.0
+O|openconfig-mpls|2.1.0
+O|openconfig-mpls-ldp|2.1.0
+O|openconfig-mpls-rsvp|2.1.0
+O|openconfig-mpls-sr|2.1.0
+O|openconfig-mpls-types|3.4.0
+O|openconfig-network-instance|4.0.2
+O|openconfig-programming-errors|0.1.0
+O|openconfig-pcep|0.1.1
+O|openconfig-pim-types|0.1.1
+O|openconfig-ospf-types|0.1.3
+O|openconfig-routing-policy|2.0.1
+O|openconfig-network-instance-types|0.9.1
+O|openconfig-network-instance-l3|2.0.0
+O|openconfig-network-instance-policy|0.1.1
+O|openconfig-openflow|0.1.1
+O|openconfig-openflow-types|0.1.0
+O|openconfig-ospf-policy|0.1.3
+O|openconfig-ospfv2|0.2.3
+O|openconfig-packet-match|1.0.0
+O|openconfig-pim|0.4.1
+O|openconfig-platform|0.12.1
+O|openconfig-platform-types|0.10.1
+O|openconfig-platform-port|0.3.2
+O|openconfig-platform-cpu|0.1.1
+O|openconfig-platform-fan|0.1.1
+O|openconfig-platform-linecard|0.1.1
+O|openconfig-platform-psu|0.2.1
+O|openconfig-policy-forwarding|0.3.0
+O|openconfig-procmon|0.3.0
+O|openconfig-rib-bgp|0.8.1
+O|openconfig-rib-bgp-ext|0.6.0
+O|openconfig-rib-bgp-types|0.5.0
+O|openconfig-route-summary|1.0.0
+O|openconfig-segment-routing|0.0.3
+O|openconfig-segment-routing-types|0.2.0
+O|openconfig-spanning-tree|0.2.1
+O|openconfig-system|0.10.1
+O|openconfig-system-grpc|0.1.1
+O|openconfig-system-terminal|0.3.0
+O|openconfig-transport-types|0.5.0`.split('\n').map(l => { const p = l.split('|'); return p[0] === 'X' ? ['Cisco-IOS-XE-' + p[1], GCF_CAP_ORG.C, p[2]] : [p[1], GCF_CAP_ORG[p[0]], p[2]]; }) };
+let GCF_Q = '', GCF_OPEN = {}, GCF_RES = {}, GCF_TGT = null, GCF_PATHS = [];
+/* The state-data trees (real, from the Cisco IOS XE 17.15.1 YANG files) of the modules this prototype can open. leaf = "name"; container = [name, children]; list = [name, children, keys] */
+const GCF_TREES = {"Cisco-IOS-XE-process-cpu-oper":[["cpu-usage",[["cpu-utilization",["five-seconds","five-seconds-intr","one-minute","five-minutes",["cpu-usage-processes",[["cpu-usage-process",["pid","name","tty","total-run-time","invocation-count","avg-run-time","five-seconds","one-minute","five-minutes"],["pid","name"]]]]]]]]],"Cisco-IOS-XE-memory-oper":[["memory-statistics",[["memory-statistic",["name","total-memory","used-memory","free-memory","lowest-usage","highest-usage"],["name"]]]]],"Cisco-IOS-XE-environment-oper":[["environment-sensors",[["environment-sensor",["state","current-reading","sensor-units","low-critical-threshold","low-normal-threshold","high-normal-threshold","high-critical-threshold","sensor-name","name","location"],["name","location"]]]]],"Cisco-IOS-XE-ntp-oper":[["ntp-oper-data",[["ntp-status-info",[["refid",["ip-addr",["kod-data",["kod-type"]],["ref-clk-src-data",["ref-clk-src-type"]],"exception-code"]],"reftime","sys-poll","stratum","root-delay","root-disp","offset",["ntp-associations",["assoc-id","peer-reach","peer-stratum",["refid",["ip-addr",["kod-data",["kod-type"]],["ref-clk-src-data",["ref-clk-src-type"]],"exception-code"]],"reftime","last-poll-time","poll","delay","offset","jitter",["ntp-address",["ip-addr","vrf-name"]],"num-events","last-peer-event","peer-selection-status","peer-authentication-status","serv-type","psw-crypto"],["assoc-id"]],"freq-drift-ppm"]]]]],"Cisco-IOS-XE-lldp-oper":[["lldp-entries",[["lldp-entry",["device-id","local-interface","connecting-interface","ttl",["capabilities",["repeater","bridge","access-point","router","telephone","docsis","station","other"]],"port-vlan-id","mau-type",["auto-neg",["enabled","supported"]],["power",["is-drawing-power",["power-details",["power-pair","power-class","power-device-type","power-source","power-priority","power-requested","power-allocated"]]]],"local-efp-id"],["device-id","local-interface","connecting-interface"]],["lldp-state-details",["enabled","hello-timer","system-name","system-desc","chassis-id","chassis-id-type","frame-in","frame-out","frame-error-in","frame-discard","tlv-discard","tlv-unknown","entries-aged-out","mem-failures","encap-failures","inqueue-overflow","table-overflow"]],["lldp-intf-details",["if-name","isenabled",["lldp-neighbor-details",["identifier","chassis-id","chassis-id-type","port-id","port-id-type","port-desc","system-name","system-desc","time-remaining","age","time-since-last-update",["mgmt-addrs",["mgmt-addr","mgmt-addr-type"]],["system-capabilities",["repeater","bridge","access-point","router","telephone","docsis","station","other"]],["enabled-capabilities",["repeater","bridge","access-point","router","telephone","docsis","station","other"]],"media-caps","ttl",["orgtlv-detail",["platform-id","system-cookie"],["platform-id"]],"peer-src-mac","local-efp-id",["vnd-tlv",["tlv-type","tlv-len","tlv-val"]],"adv-media-cap"],["identifier"]],"tx","rx",["lldp-efp-detail",["efp-id"],["efp-id"]]],["if-name"]]]]],"Cisco-IOS-XE-vlan-oper":[["vlans",[["vlan",["id","name","status",["ports",["interface","subinterface"]],["vlan-interfaces",["interface","subinterface"],["interface"]]],["id"]]]]],"Cisco-IOS-XE-device-hardware-oper":[["device-hardware-data",[["entity-information",["fru","slotnum","baynum","chassisnum","physical-index","status","description","status-last-change","high-availability-state","chassis-state",["rommon-entry",["var-name","var-value"],["var-name"]]],["fru","slotnum","baynum","chassisnum"]],["device-hardware",[["device-inventory",["hw-type","hw-dev-index","version","part-number","serial-number","hw-description","dev-name","field-replaceable","hw-class","lifetime"],["hw-type","hw-dev-index"]],["device-alarm",["alarm-id","alarm-instance","alarm-name","alarm-category","alarm-time","alarm-description"],["alarm-id","alarm-instance"]],["device-system-data",["current-time","boot-time","software-version","rommon-version","last-reboot-reason","reason-severity","unsaved-config","reload-history-support",["reload-history",[["rl-history",["reload-category","reload-desc","reload-time","reload-severity","sw-ver","ha-role","crash-data-file"]],"fru-type","fru-id"]],"mac-address"]]]]]]],"Cisco-IOS-XE-platform-oper":[["components",[["component",["cname",["state",["type","id","description","mfg-name","version","serial-no","part-no",["temp",["temp-instant","temp-avg","temp-max","temp-min","temp-interval"]],"location","empty","mfg-date","firmware-ver","removable","status",["comp-alarm-data",["alarm-status","alarm-threshold","severity"]],"parent",["comp-mem-data",["mem-available","mem-utilized"]],"alloc-pwr","used-pwr","status-desc"]],["platform-properties",[["platform-property",["name",["value",["string","boolean","intsixfour","uintsixfour","decimal"]],"configurable"],["name"]]]],["platform-subcomponents",[["platform-subcomponent",["name"],["name"]]]]],["cname"]]]]],"Cisco-IOS-XE-interfaces-oper":[["interfaces",[["interface",["name","interface-type","admin-status","oper-status","last-change","if-index","phys-address","higher-layer-if","lower-layer-if","speed",["statistics",["discontinuity-time","in-octets","in-unicast-pkts","in-broadcast-pkts","in-multicast-pkts","in-discards","in-errors","in-unknown-protos","out-octets","out-unicast-pkts","out-broadcast-pkts","out-multicast-pkts","out-discards","out-errors","rx-pps","rx-kbps","tx-pps","tx-kbps","num-flaps","in-crc-errors","in-discards-64","in-errors-64","in-unknown-protos-64","out-octets-64"]],["diffserv-info",["direction","policy-name",["diffserv-target-classifier-stats",["classifier-entry-name","parent-path",["classifier-entry-stats",["classified-pkts","classified-bytes","classified-rate"]],["meter-stats",["meter-id","meter-succeed-pkts","meter-succeed-bytes","meter-failed-pkts","meter-failed-bytes"],["meter-id"]],["queuing-stats",["output-pkts","output-bytes","queue-size-pkts","queue-size-bytes","drop-pkts","drop-bytes",["wred-stats",["early-drop-pkts","early-drop-bytes","mean-queue-depth","transmitted-pkts","transmitted-bytes","tail-drop-pkts","tail-drop-bytes","drop-pkts-flow","drop-pkts-no-buffer","queue-peak-size-pkts","queue-peak-size-bytes","bandwidth-exceed-drops"]],["cac-stats",["num-admitted-flows","num-non-admitted-flows"]]]],["subclass-list",["match-type",["cos-counters",["cos-min","cos-max","wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"],["cos-min","cos-max"]],["cos-default",["wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"]],["dscp-counters",["dscp-min","dscp-max","wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"],["dscp-min","dscp-max"]],["dscp-default",["wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"]],["discard-class-counters",["disc-class-min","disc-class-max","wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"],["disc-class-min","disc-class-max"]],["disc-class-default",["wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"]],["precedence-counters",["prec-min","prec-max","wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"],["prec-min","prec-max"]],["prec-default",["wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"]],["mpls-exp-counters",["exp-min","exp-max","wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"],["exp-min","exp-max"]],["mpls-exp-default",["wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"]],["dei-counters",["dei-min","dei-max","wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"],["dei-min","dei-max"]],["dei-counts-default",["wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"]],["clp-counters",["clp-val","wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"],["clp-val"]],["clp-default",["wred-tx-pkts","wred-tx-bytes","wred-tail-drop-pkts","wred-tail-drop-bytes","wred-early-drop-pkts","wred-early-drop-bytes"]]],["match-type"]],["marking-stats",[["marking-dscp-stats-val",["dscp","marked-pkts"]],["marking-dscp-tunnel-stats-val",["dscp-val","marked-pkts"]],["marking-cos-stats-val",["cos-val","marked-pkts"]],["marking-cos-inner-stats-val",["cos-inner-val","marked-pkts"]],["marking-discard-class-stats-val",["disc-class-val","marked-pkts"]],["marking-qos-grp-stats-val",["qos-grp-val","marked-pkts"]],["marking-prec-stats-val",["prec-val","marked-pkts"]],["marking-prec-tunnel-stats-val",["prec-val","marked-pkts"]],["marking-mpls-exp-imp-stats-val",["mpls-exp-imp-val","marked-pkts"]],["marking-mpls-exp-top-stats-val",["mpls-exp-top-val","marked-pkts"]],["marking-fr-de-stats-val",["fr-de","marked-pkts"]],["marking-fr-fecn-becn-stats-val",["fecn-becn-val","marked-pkts"]],["marking-atm-clp-stats-val",["atm-clp-val","marked-pkts"]],["marking-vlan-inner-stats-val",["vlan-inner-val","marked-pkts"]],["marking-dei-stats-val",["dei-imp-value","marked-pkts"]],["marking-dei-imp-stats-val",["dei-imp-value","marked-pkts"]],["marking-srp-priority-stats-val",["srp-priority-value","marked-pkts"]],["marking-wlan-user-priority-stats-val",["wlan-user-priority-value","marked-pkts"]]]],"has-child"],["classifier-entry-name","parent-path"]],["priority-oper-list",["priority-level",["agg-priority-stats",["output-pkts","output-bytes","queue-size-pkts","queue-size-bytes","drop-pkts","drop-bytes","drop-pkts-flow","drop-pkts-no-buffer"]],["qlimit-default-thresh",["bytes","thresh-size-metric","unit-val","threshold-interval","thresh-interval-metric","interval-unit-val"]],["qlimit-cos-thresh-list",["cos-min","cos-max","bytes","thresh-size-metric","unit-val","threshold-interval","thresh-interval-metric","interval-unit-val"],["cos-min","cos-max"]],["qlimit-disc-class-thresh-list",["disc-class-min","disc-class-max","bytes","thresh-size-metric","unit-val","threshold-interval","thresh-interval-metric","interval-unit-val"],["disc-class-min","disc-class-max"]],["qlimit-qos-grp-thresh-list",["qos-group-min","qos-group-max","bytes","thresh-size-metric","unit-val","threshold-interval","thresh-interval-metric","interval-unit-val"],["qos-group-min","qos-group-max"]],["qlimit-mpls-exp-thresh-list",["exp-min","exp-max","bytes","thresh-size-metric","unit-val","threshold-interval","thresh-interval-metric","interval-unit-val"],["exp-min","exp-max"]],["qlimit-dscp-thresh-list",["dscp-min","dscp-max","bytes","thresh-size-metric","unit-val","threshold-interval","thresh-interval-metric","interval-unit-val"],["dscp-min","dscp-max"]]],["priority-level"]]],["direction","policy-name"]],"vrf","ipv4","ipv4-subnet-mask","description","mtu","input-security-acl","output-security-acl",["v4-protocol-stats",["in-pkts","in-octets","in-error-pkts","in-forwarded-pkts","in-forwarded-octets","in-discarded-pkts","out-pkts","out-octets","out-error-pkts","out-forwarded-pkts","out-forwarded-octets","out-discarded-pkts"]],["v6-protocol-stats",["in-pkts","in-octets","in-error-pkts","in-forwarded-pkts","in-forwarded-octets","in-discarded-pkts","out-pkts","out-octets","out-error-pkts","out-forwarded-pkts","out-forwarded-octets","out-discarded-pkts"]],"bia-address","ipv6-addrs",["lag-aggregate-state",["aggregate-id","lag-type","min-links","lag-speed","members"],["aggregate-id"]],"ipv4-tcp-adjust-mss","ipv6-tcp-adjust-mss","intf-ext-state-support",["intf-ext-state",["error-type","port-error-reason","auto-mdix-enabled","mdix-oper-status-enabled","fec-enabled","mgig-downshift-enabled"]],["storm-control",[["broadcast",["filter-state",["current-rate",["bandwidth","bps","pps"]]]],["multicast",["filter-state",["current-rate",["bandwidth","bps","pps"]]]],["unicast",["filter-state",["current-rate",["bandwidth","bps","pps"]]]],["unknown-unicast",["filter-state",["current-rate",["bandwidth","bps","pps"]]]],"level-shared-support",["level-shared",["filter-state",["current-rate",["bandwidth","bps","pps"]]]]]],"auto-upstream-bandwidth","auto-downstream-bandwidth","eee-capable",["eee-status",["eff-eth","rx-lpi-status","tx-lpi-status","wake-error-count"]],["eee-caps",["local-enabled","local-speed","remote-enabled","remote-speed"]],["ether-state",["negotiated-duplex-mode","negotiated-port-speed","auto-negotiate","enable-flow-control","media-type"]],["ether-stats",["in-mac-control-frames","in-mac-pause-frames","in-oversize-frames","in-jabber-frames","in-fragment-frames","in-8021q-frames","out-mac-control-frames","out-mac-pause-frames","out-8021q-frames","dot3-counters-supported",["dot3-counters",["dot3-stats-version",["dot3-error-counters-v2",["dot3-alignment-errors","dot3-fcs-errors","dot3-single-collision-frames","dot3-multiple-collision-frames","dot3-sqe-test-errors","dot3-deferred-transmissions","dot3-late-collisions","dot3-excessive-collisions","dot3-internal-mac-transmit-errors","dot3-carrier-sense-errors","dot3-frame-too-longs","dot3-internal-mac-receive-errors","dot3-symbol-errors","dot3-duplex-status","dot3-hc-alignment-errors","dot3-hc-inpause-frames","dot3-hc-outpause-frames","dot3-hc-fcs-errors","dot3-hc-frame-too-longs","dot3-hc-internal-mac-transmit-errors","dot3-hc-internal-mac-receive-errors","dot3-hc-symbol-errors"]]]],"in-undersize-frames"]],["serial-state",["crc-type","loopback","keeplive","timeslot","subrate"]],["serial-stats",["in-abort-clock-error"]],"intf-class-unspecified",["syncserial-state",["carrier-delay","dtr-pulse-time","restart-delay","cable-type","loopback","nrzi-encoding","idle-character","rts-signal","cts-signal","dtr-signal","dcd-signal","dsr-signal",["dce-mode-state",["dce-terminal-timing-enable","ignore-dtr","serial-clock-rate"]],["dte-mode-state",["tx-invert-clk","ignore-dcd","rx-clockrate","rx-clock-threshold"]]]]],["name"]]]]],"Cisco-IOS-XE-arp-oper":[["arp-data",[["arp-vrf",["vrf",["arp-oper",["address","enctype","interface","type","mode","hwtype","hardware","time"],["address"]],["arp-entry",["address","interface","enctype","type","mode","hwtype","hardware","time"],["address","interface"]]],["vrf"]]]]],"Cisco-IOS-XE-transceiver-oper":[["transceiver-oper-data",[["transceiver",["name","enabled","present","identifier","connector","ethernet-pmd","vendor","vendor-part","vendor-rev","serial-no","fault-condition","date","sonet","otn","internal-temp",["output-power",["instant","avg","max","min","interval"]],["input-power",["instant","avg","max","min","interval"]],["laser-bias-current",["instant","avg","max","min","interval"]],["xcvr-physical-channel",["index","description","tx-laser","target-output-power","output-frequency",["output-power",["instant","avg","max","min","interval"]],["input-power",["instant","avg","max","min","interval"]],["laser-bias-current",["instant","avg","max","min","interval"]]],["index"]],"fault-reason","last-event-time","ext-id","ten-gig-comp","ge-comp","link-length","tech","media","speed","enc",["bit-rate",["nominal","min","max"]],["length",["nine-micron-km","nine-micron","fifty-micron","sixty-two-micron","copper"]],"wavelength","check-code-base","check-code-ext","options","int-clbr","ext-clbr","rx-power","address-change",["other-info",["link-status","flow-control-rx","flow-control-tx","admin-speed","admin-duplex","oper-speed","oper-duplex"]],"raw-data"],["name"]]]]],"Cisco-IOS-XE-poe-oper":[["poe-oper-data",[["poe-port",["intf-name","poe-intf-enabled","power-used","pd-class","oper-state","admin-state","oper-power","admin-police","oper-police","cutoff-power-police","module",["ilp-detail",["oper-status","device-detected","device-name","discovery","police-state-on","power-admin-max","power-from-pse","power-to-pd","power-consumption","max-power-drawn","power-negotiation-used","lldp-tx-power-type","lldp-tx-power-source","lldp-tx-power-priority","lldp-tx-power-requested","lldp-tx-power-allocated","lldp-rx-power-type","lldp-rx-power-source","lldp-rx-power-priority","lldp-rx-power-requested","lldp-rx-power-allocated","four-pair-poe-supported","four-pair-poe-enabled","four-pair-pd-arch","over-current-counter","short-current-counter"]],["port-poe-detail",["initialization","ilp-supported","ilp-enabled","post","power-on","power-denied","state","short-circuit-detected","spare-pair-mode","spare-pair-power-is-on","pd-power-state"]]],["intf-name"]],["poe-port-detail",["intf-name","power-used","pd-class","device-detected","device-name","police","power-admin-max","power-from-pse","power-to-pd","power-consumption","max-power-drawn","oper-state","admin-state","oper-power","admin-police","oper-police","cutoff-power-police","power-negotiation-used","four-pair-poe-supported","four-pair-poe-enabled","four-pair-pd-arch","over-current-counter","short-current-counter","power-denied-counter","conn-type",["signal-pair-data",["pd-class","assigned-pd-class","oper-power","power-from-pse","power-to-pd","oper-state"]],["spare-pair-data",["pd-class","assigned-pd-class","oper-power","power-from-pse","power-to-pd","oper-state"]],"discovery",["lldp-mdi-rx",["power-type","power-source","power-priority","power-requested","power-allocated","pd-4pid","length","pd-req-pwr-mode-a","pd-req-pwr-mode-b","pse-alloc-pwr-mode-a","pse-alloc-pwr-mode-b","pse-pwring-status","pd-pwred-status","pse-pwr-pair-ext","dual-sig-pwr-class-mode-a","dual-sig-pwr-class-mode-b","pwr-ss-class-ext","pwr-type-ext","pse-max-available-power","pse-auto-class-support","auto-class-comp","auto-class-req","pwr-down-req","power-down-time"]],["lldp-mdi-tx",["power-type","power-source","power-priority","power-requested","power-allocated","pd-4pid","length","pd-req-pwr-mode-a","pd-req-pwr-mode-b","pse-alloc-pwr-mode-a","pse-alloc-pwr-mode-b","pse-pwring-status","pd-pwred-status","pse-pwr-pair-ext","dual-sig-pwr-class-mode-a","dual-sig-pwr-class-mode-b","pwr-ss-class-ext","pwr-type-ext","pse-max-available-power","pse-auto-class-support","auto-class-comp","auto-class-req","pwr-down-req","power-down-time"]],["lldp-med-mdi-rx",["power-type","power-source","power-priority"]],["lldp-med-mdi-tx",["power-type","power-source","power-priority"]],"fast-poe-enabled","perpetual-poe-enabled","oper-priority","post-done","upoe-plus-enabled","poe-intf-enabled","module-id","chassis-num","prot-pd-highest-req-pwr","prot-req-state","pwr-state","meter-start-time","metered-energy-value","device-tag","last-update-time","bucket-width","number-of-buckets","poe-bucket"],["intf-name"]],["poe-module",["module","available-power","used-power","remaining-power","chassis-num","power-pool-idx","num-ports","used-ports","free-ports","module-type","if-max-power","tot-consumed-pwr-valid","tot-consumed-pwr","bt-reload-pending"],["module"]],["poe-stack",["power-stack-name","mode","topolgy","total-power","rsvd-power","alloc-power","unused-power","num-sw","num-ps"],["power-stack-name"]],["poe-switch",["switch-num","power-budget","power-allocated","low-port-priority","high-port-priority","switch-priority","port-one-status","port-two-status","neighbor-on-port-one","neighbor-on-port-two","consumed-switch-power","consumed-high-power","consumed-low-power","allocated-high-power","allocated-low-power","ps-a","ps-b","available-power","consumed-system-power","consumed-poe-power","power-stack-name"],["switch-num"]]]]],"Cisco-IOS-XE-stack-oper":[["stack-oper-data",[["stack-node",["chassis-number","priority","serial-number","latency",["keepalive-counters",["sent","received","sent-failure","receive-failure","consecutive-losses"]],"interface-mtu","role","node-state","stack-mode","sso-ready-flag","mac-address",["stack-ports",["port-num","port-state","switch-nbr-port",["sp-stats",["rac-inserted","rac-copied","rac-data-crc-err","rac-invalid-ringword-err","rac-pcs-codeword-err","rac-rwcrc-err"]],"sp-stats-time"]],"reload-reason","ha-interface","local-ip","local-ip-mask","remote-ip","remote-mac-address","peer-timeout","retry-count","hw-version","mode","configured-mode","mac-persistency-wait-time","mode-reload-pending","topology"],["chassis-number"]],["stack-info",["size","ring-speed","ring-status","stack-mac-address","stack-boottime"]]]]],"Cisco-IOS-XE-switchport-oper":[["switchport-oper-data",[["switchport-info",["if-name","enabled","admin-mode",["port-details",["oper-mode","agport-if-name","is-agport-suspend","access-mode-id","access-mode-name","access-state","trunk-nat-mode-id","trunk-nat-mode-name","trunk-nat-state","voice-id","voice-name","voice-state",["trunk-vlan",["start-id","end-id"]],["pruning-vlan",["start-id","end-id"]]]],"hardware-present"],["if-name"]]]]],"Cisco-IOS-XE-cdp-oper":[["cdp-neighbor-details",[["cdp-neighbor-detail",["device-id","device-name","local-intf-name","port-id","capability","platform-name","version","duplex","adv-version",["hello-message",["oui","protocol-id","payload-value","payload-len"]],"vty-mgmt-domain","native-vlan","vvid-tag","vvid","power",["power-request",["power-request-id","power-man-id","power-request-level"]],["power-available",["power-request-id","power-man-id","power-available","power-man-level"]],"unidirectional-mode",["spare-pair",["spare-pair-poe","spare-pair-detection-required","spare-pair-pd-config","spare-pair-pse-operational"]],"mgmt-address","ip-address","ipv6-address","clns-address","decnet-addr","novell-addr","second-port-status","table-id","neighbor-identifier","neighbor-port-mac","mgmtv6-addr"],["device-id"]]]]],"Cisco-IOS-XE-process-memory-oper":[["memory-usage-processes",[["memory-usage-process",["pid","name","tty","allocated-memory","freed-memory","holding-memory","get-buffers","ret-buffers"],["pid","name"]]]]]};
+/* Choose Path — opens the capabilities Run fetched. Picking a module runs its paths on the device and lists only the paths that answered, as a tree under the module.
+   ⚠️ The prototype reaches no device: every path "answers" except a fixed share (a hash of the path) that stand in for error replies, so the page shows the filter working. */
+function gcfChoose(gi, ri){
+  if (!GCF.cap) return toast('Click Run first to get the capabilities from the device');
+  GCF_Q = ''; GCF_OPEN = {}; GCF_RES = {}; GCF_TGT = { gi, ri };
+  stcDrOpen('Choose Path', gcfChooseBody(), '<button type="button" class="stbtn" onclick="stcDrClose()">Close</button>');
+}
+const gcfFails = p => Array.from(p).reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 11) % 6 === 0;
+function gcfRunModule(mod){
+  const tree = GCF_TREES[mod]; if (!tree) return { none: true };
+  let ok = 0, bad = 0;
+  const walk = (nodes, chain) => nodes.map(n => {
+    const name = typeof n === 'string' ? n : n[0], c = chain.concat([name]);
+    if (typeof n === 'string'){ const p = 'rfc7951:/' + mod + ':' + c.join('/'); if (gcfFails(p)){ bad++; return null; } ok++; return { name, path: p }; }
+    const kids = walk(n[1], c).filter(Boolean);
+    return kids.length ? { name, kids } : null;
+  }).filter(Boolean);
+  return { tree: walk(tree, []), ok, bad };
+}
+function gcfTreeHtml(nodes){
+  return nodes.map(n => n.kids
+    ? '<details open><summary>' + stcEsc(n.name) + '</summary>' + gcfTreeHtml(n.kids) + '</details>'
+    : (GCF_PATHS.push(n.path), '<div class="gcfl" onclick="gcfPick(' + (GCF_PATHS.length - 1) + ')"><span>' + stcEsc(n.name) + '</span><span class="p">' + stcEsc(n.path) + '</span></div>')).join('');
+}
+function gcfChooseRows(){
+  const q = GCF_Q.trim().toLowerCase(), c = GCF.cap; GCF_PATHS = [];
+  const rows = c.models.filter(m => !q || m[0].toLowerCase().includes(q));
+  const html = rows.map(m => {
+    const mod = m[0], open = GCF_OPEN[mod], r = GCF_RES[mod];
+    let h = '<tr class="gcfmod" onclick="gcfMod(' + stA(mod) + ')"><td class="gpp"><span class="stcck' + (open ? ' on' : '') + '" style="vertical-align:middle;margin-right:10px">' + stcSvg('check') + '</span>' + stcEsc(mod) + '</td></tr>';
+    if (open){
+      let body;
+      if (!r || r.busy) body = '<div class="gcfn">Running the paths of this module on the device…</div>';
+      else if (r.none) body = '<div class="gcfn">This prototype has no paths for this module yet.</div>';
+      else if (!r.ok) body = '<div class="gcfn">No path of this module answered.</div>';
+      else body = '<div class="gcfn">' + r.ok + ' paths answered' + (r.bad ? ', ' + r.bad + ' returned an error and are not listed' : '') + '. Click a path to use it. <span class="gpsim">simulated</span></div>' + gcfTreeHtml(r.tree);
+      h += '<tr><td><div class="gcft">' + body + '</div></td></tr>';
+    }
+    return h;
+  }).join('') || '<tr><td>No module matches</td></tr>';
+  return { n: rows.length, html };
+}
+function gcfMod(mod){
+  GCF_OPEN[mod] = !GCF_OPEN[mod];
+  if (GCF_OPEN[mod] && !GCF_RES[mod]){
+    GCF_RES[mod] = { busy: true }; gcfChooseRefresh();
+    setTimeout(() => { if (!GCF || !GCF_RES[mod]) return; GCF_RES[mod] = gcfRunModule(mod); gcfChooseRefresh(); }, 700);
+  } else gcfChooseRefresh();
+}
+function gcfChooseRefresh(){ const r = gcfChooseRows(), t = document.getElementById('gcfChT'), n = document.getElementById('gcfChN'); if (t) t.innerHTML = r.html; if (n) n.textContent = r.n + ' of ' + GCF.cap.models.length + ' modules'; }
+/* picking a path fills the row Choose Path was opened from */
+function gcfPick(i){
+  const p = GCF_PATHS[i], t = GCF_TGT; if (!p || !t || !GCF) return;
+  const row = GCF.groups[t.gi].rows[t.ri]; row.p = p; if (!row.n.trim()) row.n = p.split('/').pop();
+  stcDrClose(); stMainPaint();
+}
+function gcfChooseBody(){
+  const c = GCF.cap, r = gcfChooseRows();
+  return '<div class="dpsch"><p class="gcfinfo" style="margin:0 0 10px">gNMI version ' + stcEsc(c.ver) + ' · Encodings: ' + stcEsc(c.enc.join(', ')) + ' <span class="gpsim">simulated</span></p>'
+    + '<div class="dpfi" style="margin-bottom:10px"><input class="dpin" placeholder="Search modules" value="' + stcEsc(GCF_Q) + '" oninput="gcfChooseQ(this.value)"></div>'
+    + '<div class="gcfinfo" id="gcfChN" style="margin:0 0 6px">' + r.n + ' of ' + c.models.length + ' modules</div>'
+    + '<table class="dmmt gpres"><thead><tr><th>MODULE</th></tr></thead><tbody id="gcfChT">' + r.html + '</tbody></table></div>';
+}
+function gcfChooseQ(v){ GCF_Q = v; gcfChooseRefresh(); }
 function gcfNewCred(){ GCF.want = 1; dpCredForm('gnmi'); }
 function gcfVendor(ev){ stcPick(ev.currentTarget, { items: GC_SRC.map(s => ({ k:s[0], t:s[0] })), cur:GCF.vendor, search:false, matchWidth:true, onPick:v => { GCF.vendor = v; stMainPaint(); } }); }
 function gcfType(ev){ stcPick(ev.currentTarget, { items: GCF_TYPES.map(t => ({ k:t, t })), cur:GCF.type, search:false, matchWidth:true, onPick:v => { GCF.type = v; stMainPaint(); } }); }

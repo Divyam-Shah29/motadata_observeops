@@ -45190,8 +45190,7 @@ function dpCfPaint(open){
     const adv = `<h5 class="dpgh">Advanced Settings</h5>
       <div class="dpfr">${fi('gTo', 'Time Out (sec)', 0, inp('gTo', '', 'number'))}${fi('gRetry', 'Retry', 0, inp('gRetry', '', 'number'))}</div>
       <h5 class="dpgh">Custom Headers</h5>${hdr}`;
-    return `<div class="dpfr">${fi('gDesc', 'Description', 0, inp('gDesc', ''))}${fi('gPort', 'Port Number', 1, inp('gPort', '', 'number'))}</div>
-      <div class="dpgtabs">${tab('one', 'One-Way TLS')}${tab('mtls', 'Certificate Based (mTLS)')}${tab('plain', 'Plain Text')}</div>
+    return `<div class="dpgtabs">${tab('one', 'One-Way TLS')}${tab('mtls', 'Certificate Based (mTLS)')}${tab('plain', 'Plain Text')}</div>
       ${noteBox}${client}${server}${adv}`;
   };
   const snmpRows = C.proto === 'gNMI' ? gnmiHTML() : v3 ? `<div class="dpfr">${fi('secUser', 'Security User Name', 1, inp('secUser', ''))}${fi('secLvl', 'Security Level', 1, sel('secLvl', ['No Authentication No Privacy','Authentication No Privacy','Authentication Privacy']))}</div>
@@ -45227,7 +45226,6 @@ function dpCfValidate(){
   if (!n || DP.creds.some(c => c.n.toLowerCase() === n)) C.err.name = 1;
   if (C.snmp){
     if (C.proto === 'gNMI'){
-      if (!String(C.gPort).trim()) C.err.gPort = 1;
       if (C.gMode !== 'plain' && !C.gAuto && !C.gSrv) C.err.gSrv = 1;
       if (C.gMode === 'mtls' && !C.gCli) C.err.gCli = 1;
     }
@@ -45887,6 +45885,16 @@ function ipmDiscBy(cidr, site, rid){
    A single device has no href, so it is plain text and nothing to click. (A \n + ::first-line was tried: a link's
    underline cannot be taken off its first line.) */
 const ipmDiscByCell = list => list.length > 1 ? { text: list[0].dev, href: 'javascript:void(0)' } : list[0].dev;
+/* Site Separation Rules — Reported By Device (request, 8 Dec 2026): once a subnet is picked on a Hostname /
+   SNMP Location rule, list the devices that subnet is reported by (the same ipmDiscBy() every other subnet
+   display reads), deduped across every subnet the rule carries — so the admin can pick the real device
+   whose hostname or SNMP location the pattern is meant to match. */
+function ipmRuleDeviceOpts(subnets){
+  const names = new Set();
+  (subnets || []).forEach(cidr => { const s = IPM_SUBNETS.find(x => x[0] === cidr); if (!s) return;
+    ipmDiscBy(cidr, s[3]).forEach(x => names.add(x.dev)); });
+  return [...names];
+}
 const ipmSubnetRows = () => {
   /* the parent row is the supernet's own address/prefix (not the profile name); its /24 parts sit under it while open */
   const sups = IPM_DISC_SUPS.filter(s => (!s.o2 || IPM.opt === '2') && ipmSupParts(s).length)
@@ -46589,12 +46597,11 @@ const IPP = { f: null, ig: null };
 const IPP_COLS = [
   /* DS pass on the grid (request, 30 Sep 2026): the name is the table's `link` cell — the product NAME column,
      which opens the record — and the row actions are the table's own ⋯ (row-actions → obs-menu), not a module menu */
-  { key: 'name', title: 'Policy Name', width: '22%', sortable: true, type: 'link' },
-  { key: 'used', title: 'Used Count', width: '10%', type: 'tags', align: 'center' },
-  { key: 'ptype', title: 'IPAM Policy Type', width: '18%', sortable: true },
-  { key: 'tag', title: 'Tag', width: '13%', type: 'tags' },
-  { key: 'thr', title: 'Threshold Value', width: '16%', type: 'tags' },
-  { key: 'status', title: 'Status', width: '12%', type: 'switch' }
+  { key: 'name', title: 'Policy Name', width: '25%', sortable: true, type: 'link' },
+  { key: 'ptype', title: 'IPAM Policy Type', width: '20%', sortable: true },
+  { key: 'tag', title: 'Tag', width: '15%', type: 'tags' },
+  { key: 'thr', title: 'Threshold Value', width: '18%', type: 'tags' },
+  { key: 'status', title: 'Status', width: '13%', type: 'switch' }
 ];
 const IPP_ROW_ACTIONS = [{ key: 'edit', label: 'Edit Policy', icon: 'pencil' }, { key: 'delete', label: 'Delete Policy', icon: 'trash', danger: true }];
 /* Threshold Value is the source's coloured "90 | 80 | 70": a `tags` cell of flat tags whose variants
@@ -46617,7 +46624,7 @@ function ippThr(p){
 }
 const ippRows = () => IPP_POL.filter(p => p.type === 'ipamPolicy' && ipmMatch(p.name, p.tag, p.policyType) && ipmFltOk('policy', p)).map(p => ({
   /* a plain string link (the link cell takes one) so the name column SORTS — an object value compares as equal */
-  id: p.id, name: p.name, used: [{ label: String(p.usedCount), variant: 'tag-primary' }], ptype: p.policyType,
+  id: p.id, name: p.name, ptype: p.policyType,
   tag: String(p.tag || '').split(',').map(x => x.trim()).filter(Boolean).map(x => ({ label: x, variant: 'tag-green' })), thr: ippThr(p), status: p.status === 'Enabled' }));
 function ippListHTML(){
   /* LAID OUT TO THE LIVE POLICY LIST (request, 30 Sep 2026, the product's Metric Policy grid as the picture): no page
@@ -47432,16 +47439,12 @@ function ipmArOpen(){ IPM.ar = ipmArDefaults(); ipmArPaint(); }
    <tr> carries no row id and Vue reuses rows across pages and sorts. */
 const IPM_SUP_COLS = [
   { key: 'cidr', title: 'Subnet', sortable: true },
-  { key: 'mask', title: 'Subnet mask' },
-  { key: 'nm', title: 'Subnet name', width: '28%' },   /* Status column removed (request, 8 Oct 2026) */
-  { key: 'stIn', title: 'Site', width: '28%' }];        /* typed in by hand (request, 9 Oct 2026) — starts empty */
+  { key: 'mask', title: 'Subnet mask' }];   /* Status column removed (request, 8 Oct 2026); Site column removed (request, 8 Dec 2026); Subnet name column removed (request, 8 Dec 2026) */
 /* the typed columns: key in IPM_SUP_COLS → field on the subnet record, placeholder. Each gets a real <input>. */
-const IPM_SUP_IN = [{ col: 'nm', f: 'nm', ph: 'Enter subnet name', lb: 'Subnet name' },
-                    { col: 'stIn', f: 'siteIn', ph: 'Enter site', lb: 'Site' }]
-  .map(x => ({ ...x, idx: 1 + IPM_SUP_COLS.findIndex(c => c.key === x.col) }));   /* +1 for the checkbox cell (restored 2 Nov 2026) */
+const IPM_SUP_IN = [];
 const IPM_SUP_NM_CSS = 'td.ipmsnmtd .cell-clip{display:none}' +
   'input.ipmsnm{width:100%;max-width:320px;box-sizing:border-box;height:28px;padding:0 8px;border:1px solid var(--field-border-color,var(--border-color));border-radius:4px;' +
-  'background:var(--page-background-color);color:var(--page-text-color);font:inherit;font-size:12.5px;outline:0}' +
+  'background:transparent;color:var(--page-text-color);font:inherit;font-size:12.5px;outline:0}' +
   'input.ipmsnm::placeholder{color:var(--neutral-light);opacity:.7}input.ipmsnm:focus{border-color:var(--primary)}';
 function ipmSupNames(t, d){
   const root = t.shadowRoot; if (!root) return setTimeout(() => ipmSupNames(t, d), 50);
@@ -47536,7 +47539,7 @@ function ipmSupResHTML(d){
     <obs-table id="arSupTbl" class="ipmname ipmsel" selectable sortable hide-selection-info page-size="10" empty-text="No subnet matches the search"></obs-table>`;
 }
 function ipmSupRows(d){ const q = d.subQ.trim().toLowerCase();
-  return d.subs.filter(x => !q || (x.cidr + ' ' + x.mask + ' ' + x.state[0].label + ' ' + (x.nm || '') + ' ' + (x.siteIn || '')).toLowerCase().includes(q)); }
+  return d.subs.filter(x => !q || (x.cidr + ' ' + x.mask + ' ' + x.state[0].label).toLowerCase().includes(q)); }
 function ipmSupPaint(){
   const el = document.getElementById('arSupRes'), d = IPM.ar; if (!el || !d) return;
   el.innerHTML = ipmSupResHTML(d); ipmSupBind();
@@ -47835,7 +47838,7 @@ function ipmArBind(){
       /* the discovered supernet JOINS the grid as a Supernet profile, its ticked subnets as its child rows (8 Oct 2026) */
       IPM_ROUTERS.push({ id: 'rtr-' + Date.now(), name: d.supName.trim() || a + '/' + p, desc: d.supDesc.trim(), ip: a + '/' + p, site: 'Other', vendor: '—',
         profile: 'snmp-v3-prod', status: 'ok', lastRun: 'Just now', approved: 0, o2: true, kind: 'supernet',
-        subs: d.subs.filter(x => d.subSel.includes(x.id)).map(x => ({ cidr: x.cidr, nm: (x.nm || '').trim(), site: (x.siteIn || '').trim() })) });
+        subs: d.subs.filter(x => d.subSel.includes(x.id)).map(x => ({ cidr: x.cidr, nm: (x.nm || '').trim() })) });
       IPM.flash = { title: n === 1 ? 'Subnet saved and queued' : n + ' subnets saved and queued', body: 'From supernet ' + (d.supName.trim() ? d.supName.trim() + ' (' + a + '/' + p + ')' : a + '/' + p) + ': ' + d.subs.filter(x => d.subSel.includes(x.id)).map(x => x.cidr).slice(0, 6).join(', ') + (n > 6 ? ' and ' + (n - 6) + ' more' : '') + ' — discovery runs now.' };
       ipmPanelClose(); stMainPaint(); return;
     }
@@ -47998,10 +48001,10 @@ const IPM_FORM_META = {
   siterule:  { title: 'Add Rule',   edit: 'Edit Rule',   primary: 'Add Rule',   save: 'Save changes' },
   vendoroui: { title: 'Add Vendor', edit: 'Edit Vendor', primary: 'Add Vendor', save: 'Save changes' }
 };
-function ipmFormDefaults(kind){ return kind === 'siterule' ? { matchField: 'Hostname', caseTransform: 'None', subnets: [], pattern: '', template: '', ranges: [{ pattern: '', template: '' }] } : { oui: '', vendor: '', status: 'Active' }; }
+function ipmFormDefaults(kind){ return kind === 'siterule' ? { matchField: 'Hostname', caseTransform: 'None', subnets: [], device: '', pattern: '', template: '', ranges: [{ pattern: '', template: '' }] } : { oui: '', vendor: '', status: 'Active' }; }
 function ipmFormLoad(kind, id){
   const r = (kind === 'siterule' ? IPM_RULES : IPM_VENDORS).find(x => x.id === id);
-  return r && (kind === 'siterule' ? { matchField: r.matchField, caseTransform: r.caseTransform, subnets: (r.subnets || []).slice(), pattern: r.pattern, template: r.template, ranges: [{ pattern: r.pattern, template: r.template }] } : { oui: r.oui, vendor: r.vendor, status: r.status || 'Active' });
+  return r && (kind === 'siterule' ? { matchField: r.matchField, caseTransform: r.caseTransform, subnets: (r.subnets || []).slice(), device: r.device || '', pattern: r.pattern, template: r.template, ranges: [{ pattern: r.pattern, template: r.template }] } : { oui: r.oui, vendor: r.vendor, status: r.status || 'Active' });
 }
 function ipmFmEl(){
   let d = document.getElementById('ipmFm'); if (d) return d;
@@ -48038,6 +48041,11 @@ function ipmFormBody(){
     ${/* Select Subnet (request, 4 Nov 2026): which subnets the rule runs against — empty = every subnet.
          Options are IPM_SUBNETS (cidr + name), searchable, multi-select. */ ''}${wide(ipmField('Subnet', `<obs-select id="fSubnets" block multiple searchable allow-select-all placeholder="All subnets" options='${ipmJ(IPM_SUBNETS.map(x => ipmOpt(x[0] + ' · ' + x[1], x[0])))}' value="${ipmEsc((d.subnets || []).join(','))}"></obs-select>`,
       'Only devices in the selected subnets are checked against this rule. Leave empty to apply it to every subnet.'))}
+    ${/* Reported By Device (request, 8 Dec 2026): once a subnet is picked on a Hostname/SNMP Location rule,
+         show the devices that subnet is reported by, so the pattern can be built against a real one. */ ''}${d.matchField !== 'IP/IP Range' && d.subnets && d.subnets.length
+      ? wide(ipmField('Reported By Device', `<obs-select id="fDevice" block searchable allow-clear placeholder="Select a device" options='${ipmJ(ipmRuleDeviceOpts(d.subnets).map(v => ipmOpt(v)))}' value="${ipmEsc(d.device || '')}"></obs-select>`,
+        'Devices that reported the selected subnet(s) — pick one to see the hostname or SNMP location this rule would be matched against.'))
+      : ''}
     ${d.matchField === 'IP/IP Range'
       /* no regex and no capture groups here, so both labels and the template hint would be wrong */
       /* the source's own IP/IP Range form (30 Sep 2026): the range and the site name side by side, its help text;
@@ -48112,7 +48120,11 @@ function ipmFormBind(){
     if (+el.dataset.i === 0) { d.pattern = d.ranges[0].pattern; d.template = d.ranges[0].template; }
   }));
   on('#fCaseTransform', 'change', e => { d.caseTransform = ipmVal(e); });
-  on('#fSubnets', 'change', e => { const v = ipmDet(e); d.subnets = Array.isArray(v) ? v.map(x => (x && x.value) || x).map(String) : String(v || '').split(',').filter(Boolean); });
+  on('#fSubnets', 'change', e => { const v = ipmDet(e); d.subnets = Array.isArray(v) ? v.map(x => (x && x.value) || x).map(String) : String(v || '').split(',').filter(Boolean);
+    /* the Reported By Device field (and its options) depends on which subnets are picked */
+    if (!ipmRuleDeviceOpts(d.subnets).includes(d.device)) d.device = '';
+    const b = P.querySelector('#fmBody'); if (b) { b.innerHTML = ipmFormBody(); ipmFormBind(); } });
+  on('#fDevice', 'change', e => { d.device = ipmVal(e); });
   /* Match Field changes what the rest of the form says — Case Transform is Hostname-only */
   on('#fMatchField', 'change', e => { d.matchField = ipmVal(e); const b = P.querySelector('#fmBody'); if (b) { b.innerHTML = ipmFormBody(); ipmFormBind(); } });
   on('#fVendorStatus', 'change', e => { d.status = ipmKey(ipmDet(e)) || d.status; });

@@ -44870,9 +44870,9 @@ function dpSfPaint(open){
     </div>
     ${fi('notify', 'Notify', 0, `<div class="dpnot"><input class="dpin" placeholder="@User or Email or /Handle or #User Profile or Mobile Number" value="${dpEsc(S.notify)}" oninput="DP.sf.notify=this.value"><a class="dpbcc" onclick="DP.sf.showBcc=!DP.sf.showBcc;dpSfPaint()">+ Bcc</a></div>`)}
     ${S.showBcc ? fi('bcc', 'Bcc', 0, `<input class="dpin" placeholder="Email" value="${dpEsc(S.bcc)}" oninput="DP.sf.bcc=this.value">`) : ''}
-    ${S.dh || S.sn || S.ipm ? '' : `<label class="dpck"><span class="stcck${S.auto?' on':''}" onclick="DP.sf.auto=!DP.sf.auto;this.classList.toggle('on')">${stcSvg('check')}</span>Auto Provision</label>`}
+    ${S.dh || S.ipm ? '' : `<label class="dpck"><span class="stcck${S.auto?' on':''}" onclick="DP.sf.auto=!DP.sf.auto;this.classList.toggle('on')">${stcSvg('check')}</span>Auto Provision</label>`}
   </div>`;
-  const foot = `<button class="stbtn pri dpsfgo" onclick="dpSfSubmit()">Schedule</button><button class="stbtn" onclick="${S.sn ? `ipmSnSchedule(${stA(S.sn)})` : S.dh ? `ipmDhSchedule(${stA(S.dh)})` : S.ipm ? `ipmDpSchedule(${stA(S.ipm)}, ${stA(S.sid || '')})` : `dpSchedule(${S.id})`}">Reset</button>`;
+  const foot = `<button class="stbtn pri dpsfgo" onclick="dpSfSubmit()">Schedule</button><button class="stbtn" onclick="${S.dh ? `ipmDhSchedule(${stA(S.dh)})` : S.ipm ? `ipmDpSchedule(${stA(S.ipm)}, ${stA(S.sid || '')})` : `dpSchedule(${S.id})`}">Reset</button>`;
   if (open) stcDrOpen(S.dh ? 'Schedule' : `${r.n} Schedule Discovery`, body, foot); else document.getElementById('stcDrB').innerHTML = body;
 }
 const DP_SF_DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -44894,7 +44894,6 @@ function dpSfSubmit(){
   if (S.type === 'Weekly' && !S.days.length) S.err.days = 1;
   if (S.type === 'Monthly'){ if (!S.months.length) S.err.months = 1; if (!S.dates.length) S.err.dates = 1; }
   if (Object.keys(S.err).length){ dpSfPaint(); return; }
-  if (S.sn) return ipmSnSchedSave();
   if (S.dh) return ipmDhSchedSave();
   if (S.ipm) return ipmDpSave();
   const r = DP.rows.find(x => x.id === S.id);
@@ -46847,16 +46846,6 @@ function ipmDhSchedule(id){
     months: x ? x.months.slice() : [], dates: x ? x.dates.slice() : [], notify: x ? x.notify : '', bcc: x ? x.bcc : '', showBcc: !!(x && x.bcc), auto: false, err: {} };
   dpSfPaint(true);
 }
-/* Discovered Subnet › Scheduler (request, 2 Nov 2026): the same form, one subnet as its target, without Auto Provision.
-   Kept per subnet id in IPM_SN_SCHED and re-seeds the form next time. */
-const IPM_SN_SCHED = {};
-function ipmSnCidr(id){
-  const dm = /^dsub:(.+):(\d+)$/.exec(String(id));
-  if (dm) { const s = IPM_DISC_SUPS.find(x => x.rid === dm[1]), k = s && ipmSupParts(s)[+dm[2]]; return k ? k.cidr : ''; }
-  const sm = /^sup:(.+)$/.exec(String(id));
-  if (sm) { const s = IPM_DISC_SUPS.find(x => x.rid === sm[1]); return s ? s.cidr : ''; }
-  const s = IPM_SUBNETS.find(x => x[0] === id); return s ? s[0] : '';
-}
 /* Create Supernet (request, 9 Dec 2026) — from a Discovered Subnet row, opens the very same Create Subnet
    Discovery Profile panel the toolbar button does, straight on the Supernet kind: the full rail + help card
    layout with every field open to pick, exactly as if the admin had clicked Create Subnet Discovery Profile
@@ -46865,18 +46854,6 @@ function ipmSnCreateSupernet(){
   ipmArOpen();
   Object.assign(IPM.ar, { kind: 'supernet', solo: true });   /* solo: no IPv4 Subnet / Discover Subnet tiles — Supernet only */
   ipmArPaint();
-}
-function ipmSnSchedule(id){
-  const cidr = ipmSnCidr(id); if (!cidr) return;
-  const x = IPM_SN_SCHED[id], d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  DP.sf = { id: 0, sn: id, cidr, type: x && x.type !== 'Once' ? x.type : 'Daily',   /* no Once (request, 2 Nov 2026) */ date: x ? x.date : today, hour: x ? x.hour : '', days: x ? x.days.slice() : [],
-    months: x ? x.months.slice() : [], dates: x ? x.dates.slice() : [], notify: x ? x.notify : '', bcc: x ? x.bcc : '', showBcc: !!(x && x.bcc), auto: false, err: {} };
-  dpSfPaint(true);
-}
-function ipmSnSchedSave(){
-  const S = DP.sf;
-  IPM_SN_SCHED[S.sn] = { type: S.type, date: S.date, hour: S.hour, days: S.days, months: S.months, dates: S.dates, notify: S.notify, bcc: S.bcc };
-  stcDrClose(); toast('“' + S.cidr + '” scheduled — ' + dpSchedText(IPM_SN_SCHED[S.sn]));
 }
 function ipmDhSchedSave(){
   const S = DP.sf, r = IPM_DHCP.find(x => x.id === S.dh); if (!r) return;
@@ -47536,8 +47513,6 @@ Object.assign(STC_ICO, { 'test-credentials': "M38.2,23.4c-1,0-1.9,.3-2.6,.7l-3.8
 function ipmRowMenu(anchor, id){
   /* Discovered Subnet (Option 2): the ⋮ carries one row, Delete discovered subnet, behind a confirm */
   if (ipmKind() === 'routers' && IPM.tab === 'subnets') return stcMenu(anchor, [
-    /* Scheduler (request, 2 Nov 2026) — the profile grid's own Schedule form, aimed at this one subnet */
-    { t: 'Scheduler', ic: 'schedule', fn: () => ipmSnSchedule(id) },
     /* Create Supernet (request, 9 Dec 2026) — static (disabled) on a row that is already a supernet: it
        cannot be turned into a supernet a second time. Enabled on a plain subnet row. */
     { t: 'Create Supernet', ic: 'network', dis: /^(?:sup|dsub):/.test(String(id)), fn: () => ipmSnCreateSupernet() },
@@ -48178,12 +48153,11 @@ function ipmArPaint(){
   const body = bodyHead.replace(/<\/div>$/, '') + common;
   /* Supernet: Network address | Network mask and nothing else — the collector / credential / retry / ping / notify
      fields were shown here first and REMOVED on request (7 Oct 2026) */
-  /* Supernet name + Description lead the form (request, 8 Oct 2026) */
+  /* Supernet name removed, Description moved below Network mask (request, 9 Dec 2026) */
   const supBody = `<div class="ip-form">
-    ${ipmField('Supernet name', `<obs-input id="arSupName" block placeholder="e.g. Mumbai campus" value="${ipmEsc(d.supName)}"></obs-input>`)}
-    ${ipmField('Description', `<obs-input id="arSupDesc" block placeholder="What this supernet covers" value="${ipmEsc(d.supDesc)}"></obs-input>`)}
     ${ipmField('Network address', `<obs-select id="arNetAddr" block searchable="true" placeholder="Select a discovered subnet"${d.editId ? ' disabled' : ''} options='${ipmJ(ipmNetAddrOpts(d.netAddr))}' value="${ipmEsc(d.netAddr)}"></obs-select>`, null, true)}
-    ${ipmField('Network mask', ` <obs-select id="arNetMask" block disabled placeholder="Auto-filled from the network address" options='${ipmJ(IPM_MASK_OPTS)}' value="${d.netAddr ? ipmEsc(d.netMask) : ''}"></obs-select>`, null, true)}</div>
+    ${ipmField('Network mask', ` <obs-select id="arNetMask" block disabled placeholder="Auto-filled from the network address" options='${ipmJ(IPM_MASK_OPTS)}' value="${d.netAddr ? ipmEsc(d.netMask) : ''}"></obs-select>`, null, true)}
+    ${ipmField('Description', `<obs-input id="arSupDesc" block placeholder="What this supernet covers" value="${ipmEsc(d.supDesc)}"></obs-input>`)}</div>
     <div id="arSupRes" class="ipmsup">${ipmSupResHTML(d)}</div>`;
   /* EDIT opens the full Create layout too (request, 8 Oct 2026) — rail + form + help card — with the profile's own
      kind (IPv4 Subnet) lit and the other two kinds disabled: a saved profile's type cannot change */

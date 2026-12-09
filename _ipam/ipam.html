@@ -16299,10 +16299,10 @@ window.IPAM = (function () {
 
   const has = (sel, v) => !sel.length || sel.includes(v);
   const UTIL_BANDS = [
-    { key: 'Critical', test: p => p >= 90 }, { key: 'High', test: p => p >= 75 && p < 90 },
-    { key: 'Moderate', test: p => p >= 50 && p < 75 }, { key: 'Healthy', test: p => p < 50 }
+    { key: 'Healthy', test: p => p < 50 }, { key: 'Moderate', test: p => p >= 50 && p < 75 },
+    { key: 'High', test: p => p >= 75 && p < 90 }, { key: 'Critical', test: p => p >= 90 }
   ];
-  const bandOf = p => (p == null ? 'Unknown' : (UTIL_BANDS.find(b => b.test(p)) || UTIL_BANDS[3]).key);
+  const bandOf = p => (p == null ? 'Unknown' : (UTIL_BANDS.find(b => b.test(p)) || UTIL_BANDS[0]).key);
 
   /* --- the ONE derivation everything else is built on ------------------- */
   /* COVERAGE GATES THE PERCENTAGE. A subnet whose router never answered has
@@ -16480,9 +16480,8 @@ window.IPAM = (function () {
         vlan: count(sn, s => s.vlan),
         dhcpServer: count(sn, s => s.dhcpServer),
         scope: count(sn, s => s.dhcpScope),
-        util: UTIL_BANDS.map(b => ({ v: b.key, n: sn.filter(s => s.band === b.key).length }))
-          .concat([{ v: 'Unknown', n: sn.filter(s => s.band === 'Unknown').length }])
-          .filter(b => b.n > 0),
+        /* only the four bands (request, 8 Dec 2026) — always shown, even at zero count; no Unknown option */
+        util: UTIL_BANDS.map(b => ({ v: b.key, n: sn.filter(s => s.band === b.key).length })),
         status: count(ips, x => x.status),
         assign: count(ips, x => x.assign),
         devType: count(ips, x => x.devType),
@@ -16909,8 +16908,7 @@ function dsSubnetEnhance(columns, data, rows) {
   const at = columns.findIndex(c => c.title === 'Subnet');
   if (at > -1) {
     columns[at].type = 'link';
-    columns.splice(at + 1, 0, { key: 'nm', title: 'Name', width: '170px', sortable: true });
-    data.forEach((d, i) => { d[columns[at].key] = { text: rows[i].cidr }; d.nm = rows[i].name || '—'; });
+    data.forEach((d, i) => { d[columns[at].key] = { text: rows[i].cidr }; });
   }
   const NUM = { Used: r => r.counts.used, Available: r => r.counts.available, Reserved: r => r.counts.reserved };
   columns.forEach(c => {
@@ -16938,7 +16936,7 @@ function dsSubnetAction(action, id) {
    no quickFilters prop, so each pill is the DS picker itself — obs-select trigger="button" multiple, its
    default-button tokens re-pointed at the + Filter chip's fill so the row reads as one set —
    and the bar carries only the fields that are not pills, so no filter shows twice */
-const DS_SN_QUICK = ['site', 'util', 'vlan'];
+const DS_SN_QUICK = ['util'];
 const DS_SN = { filters: true };
 function dsSubnetFilterBar() {
   const f = svc.facets();
@@ -17570,7 +17568,7 @@ const FACET_DEFS = {
 /* which facets a tab can honestly offer */
 const TAB_FACETS = {
   overview: ['site', 'util', 'subnet', 'vlan', 'dhcpServer'],
-  subnets:  ['site', 'util', 'subnet', 'vlan', 'dhcpServer', 'scope'],
+  subnets:  ['util'],
   ips:      ['site', 'subnet', 'status', 'assign', 'devType', 'dns', 'source', 'dhcpServer', 'scope', 'vlan']
 };
 const FACET_MAX = 8;
@@ -17896,12 +17894,12 @@ let pageAt = 1;
 const SUBNET_PAGE = 20;
 
 const SUBNET_COLS = [
-  { title: 'Subnet', width: 200, cell: r => cellAddr(`<b class="ip-strong ip-num">${esc(r.cidr)}</b>`, esc(r.name)) },
-  { title: 'Used', width: 80, cls: 'num', cell: r => num(r.counts.used) },
-  { title: 'Available', width: 90, cls: 'num', cell: r => num(r.counts.available) },
-  { title: 'Reserved', width: 90, cls: 'num', cell: r => num(r.counts.reserved) },
-  { title: 'Utilisation', width: 150, cell: r => utilCell(r.util, r.band) },
-  { title: 'Last scan', width: 140, cell: r => esc(r.lastScan) },
+  { title: 'Subnet', width: 240, cell: r => cellAddr(`<b class="ip-strong ip-num">${esc(r.cidr)}</b>`, esc(r.name)) },
+  { title: 'Used', width: 100, cls: 'num', cell: r => num(r.counts.used) },
+  { title: 'Available', width: 110, cls: 'num', cell: r => num(r.counts.available) },
+  { title: 'Reserved', width: 110, cls: 'num', cell: r => num(r.counts.reserved) },
+  { title: 'Utilisation', width: 180, cell: r => utilCell(r.util, r.band) },
+  { title: 'Last scan', width: 170, cell: r => esc(r.lastScan) },
   { title: '', width: 28, cls: 'ip-row-chevron', cell: () => '<obs-icon name="chevron-right" size="14"></obs-icon>' }
 ];
 

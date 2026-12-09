@@ -12518,6 +12518,7 @@ html[data-theme="light"]{--action-dropdown-backgroud:#fff;--action-dropdown-text
 .stcmi.on .bx{background:var(--teal);border-color:var(--teal)}
 .stcmi .bx svg{width:10px;height:10px;color:var(--st-on-accent)}
 .stcmi.sep{height:1px;padding:0;margin:4px 0;background:var(--pop-line);cursor:default}
+.stcmi.dis{opacity:.45;cursor:default;pointer-events:none}
 .stcmenu.stcmcov{padding:6px 0 8px;min-width:236px}
 .stcmcov .stcmh{display:flex;justify-content:flex-end;align-items:center;height:30px;padding:0 10px;cursor:pointer;color:var(--white)}
 .stcmcov .stcmh svg{width:24px;height:24px;fill:currentColor}
@@ -43755,9 +43756,9 @@ function stcMenu(anchor, items, o){
      reads as the ⋮ unfolding rather than a list dropped under it. The header ⋮ closes it. */
   const head = o.cover ? `<div class="stcmh" role="button" aria-label="Close menu">${stcSvg('ellipsis-v')}</div>` : '';
   const html = head + items.map((it, i) => it === '-' ? '<div class="stcmi sep"></div>' :
-    `<div class="stcmi${it.del?' del':''}${it.ok?' ok':''}${it.on?' on':''}" data-i="${i}">${it.ic ? stcSvg(it.ic) : ''}<span>${stcEsc(it.t)}</span></div>`).join('');
+    `<div class="stcmi${it.del?' del':''}${it.ok?' ok':''}${it.on?' on':''}${it.dis?' dis':''}" data-i="${i}"${it.dis ? ' aria-disabled="true"' : ''}>${it.ic ? stcSvg(it.ic) : ''}<span>${stcEsc(it.t)}</span></div>`).join('');
   const el = stcPop(anchor, html, o.cover ? Object.assign({}, o, { cls: ((o.cls || '') + ' stcmcov').trim() }) : o); if (!el) return;
-  el.querySelectorAll('.stcmi[data-i]').forEach(m => m.onclick = () => { const it = items[+m.dataset.i]; stcPopClose(); it.fn && it.fn(); });
+  el.querySelectorAll('.stcmi[data-i]').forEach(m => m.onclick = () => { const it = items[+m.dataset.i]; if (it.dis) return; stcPopClose(); it.fn && it.fn(); });
   if (o.cover) {
     const h = el.querySelector('.stcmh'); h.onclick = () => stcPopClose();
     const a = anchor.getBoundingClientRect(), g = h.querySelector('svg').getBoundingClientRect(), b = el.getBoundingClientRect();
@@ -46278,16 +46279,18 @@ const IPM_SUBNETS = [
 /* Used / Available / Reserved / Utilisation REMOVED and an Actions ⋮ added (request, 29 Oct 2026, later) */
 const IPM_SUBNET_COLS = [
   { key: 'cidr', title: 'Subnet', width: '24%', sortable: true },
-  { key: 'name', title: 'Name', width: '22%', sortable: true },
-  /* SITE — moved here from Option 2's Discovery Subnet Profile grid (request, 2 Nov 2026). A supernet and its /24s
-     take the site of the seed router that discovered them */
-  { key: 'site', title: 'Site', width: '18%', sortable: true },
+  /* Netmask / State replace Name / Site (request, 9 Dec 2026) */
+  { key: 'netmask', title: 'Netmask', width: '20%', sortable: true },
+  { key: 'state', title: 'State', width: '14%', type: 'tags' },
   /* DISCOVERED BY (request, 19 Nov 2026): the device(s) that reported the subnet. A subnet can be reported by several,
      so the cell names the first and ends in "View more" when there are others — the whole cell is obs-table's own
      `link` cell (it has no html cell, so a link half-way through the text is not possible). The link opens
      ipmDiscByOpen: an obs-modal with a Device · Status grid. */
-  { key: 'disc', title: 'Discovered By', width: '28%', type: 'link' },
+  { key: 'disc', title: 'Discovered By', width: '34%', type: 'link' },
   /* Gateway REMOVED (request, 2 Nov 2026); Last scan REMOVED (29 Oct 2026, later). Rows still carry `gw` — unused */
+  /* the SAME Actions cell, not a column of its own (request, 9 Dec 2026): a row that is already a supernet
+     (the parent "sup:" row) gets a plain static Create Supernet icon here instead of the ⋮ — one click, no
+     menu to open. Every other row keeps the normal ⋮ (Scheduler · Delete). */
   { key: 'menu', title: 'Actions', width: '72px', type: 'icon', align: 'right' }
 ];
 /* DISCOVERED SUPERNETS (request, 29 Oct 2026, later: "the parent shows the whole subnet, e.g. 172.16.8.2/22, and the
@@ -46331,6 +46334,16 @@ function ipmDiscBy(cidr, site, rid){
    A single device has no href, so it is plain text and nothing to click. (A \n + ::first-line was tried: a link's
    underline cannot be taken off its first line.) */
 const ipmDiscByCell = list => list.length > 1 ? { text: list[0].dev, href: 'javascript:void(0)' } : list[0].dev;
+/* Netmask / State columns (request, 9 Dec 2026), replacing Name / Site on Discovered Subnet. Netmask is derived
+   from the CIDR prefix; State is a deterministic hash of the CIDR — Active or Failed only. */
+const ipmSnMask = cidr => { const p = +String(cidr).split('/')[1] || 0;
+  return [24, 16, 8, 0].map(sh => ((0xffffffff << (32 - p)) >>> sh) & 255).join('.'); };
+const IPM_SN_STATES = [['Active', 'tag-green'], ['Failed', 'tag-red']];
+function ipmSnState(cidr){
+  let h = 0; for (const ch of String(cidr)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const [label, variant] = h % 100 < 85 ? IPM_SN_STATES[0] : IPM_SN_STATES[1];
+  return [{ label, variant }];
+}
 /* Site Separation Rules — Reported By Device (request, 8 Dec 2026): once a subnet is picked on a Hostname /
    SNMP Location rule, list the devices that subnet is reported by (the same ipmDiscBy() every other subnet
    display reads), deduped across every subnet the rule carries — so the admin can pick the real device
@@ -46345,11 +46358,13 @@ const ipmSubnetRows = () => {
   /* the parent row is the supernet's own address/prefix (not the profile name); its /24 parts sit under it while open */
   const sups = IPM_DISC_SUPS.filter(s => (!s.o2 || IPM.opt === '2') && ipmSupParts(s).length)
     .filter(s => ipmMatch(s.cidr, ...s.parts.map(k => k.cidr + ' ' + k.nm)))
-    .flatMap(s => { const site = (IPM_ROUTERS.find(x => x.id === s.rid) || {}).site || '\u2014'; return [{ id: 'sup:' + s.rid, cidr: s.cidr, name: 'Supernet', site, gw: '', menu: '', disc: ipmDiscByCell(ipmDiscBy(s.cidr, site, s.rid)) }]
-      .concat(IPM.supOpen.has('disc:' + s.rid) ? s.parts.map((k, i) => ({ id: 'dsub:' + s.rid + ':' + i, cidr: k.cidr, name: k.nm || '\u2014', site, gw: ipmSubGw(k.cidr), disc: ipmDiscByCell(ipmDiscBy(k.cidr, site, s.rid)),
-        menu: { icon: 'ellipsis-v', label: 'Actions' } })) : []); });
+    .flatMap(s => { const site = (IPM_ROUTERS.find(x => x.id === s.rid) || {}).site || '\u2014'; return [{ id: 'sup:' + s.rid, cidr: s.cidr, netmask: ipmSnMask(s.cidr), state: ipmSnState(s.cidr), gw: '', menu: { icon: 'ellipsis-v', label: 'Actions' }, disc: ipmDiscByCell(ipmDiscBy(s.cidr, site, s.rid)) }]
+      .concat(IPM.supOpen.has('disc:' + s.rid) ? s.parts.map((k, i) => ({ id: 'dsub:' + s.rid + ':' + i, cidr: k.cidr, netmask: ipmSnMask(k.cidr), state: ipmSnState(k.cidr), gw: ipmSubGw(k.cidr), disc: ipmDiscByCell(ipmDiscBy(k.cidr, site, s.rid)),
+        menu: '' })) : []); });
   return sups.concat(IPM_SUBNETS.filter(s => ipmMatch(s[0], s[1], s[2], s[3])).map(s => ({
-    id: s[0], cidr: s[0], name: s[1], site: s[3], gw: s[2], disc: ipmDiscByCell(ipmDiscBy(s[0], s[3])), menu: { icon: 'ellipsis-v', label: 'Actions' } })));
+    /* `site` is kept off IPM_SUBNET_COLS (no longer a visible column) but still carried on the row —
+       ipmDiscByRow() needs it to re-derive the Discovered By list for a plain (non-supernet) subnet */
+    id: s[0], cidr: s[0], site: s[3], netmask: ipmSnMask(s[0]), state: ipmSnState(s[0]), gw: s[2], disc: ipmDiscByCell(ipmDiscBy(s[0], s[3])), menu: { icon: 'ellipsis-v', label: 'Actions' } })));
 };
 const IPM_ROUTER_MENU = [
   { key: 'test', label: 'Test credential', icon: 'testCredentials' },
@@ -46838,7 +46853,18 @@ const IPM_SN_SCHED = {};
 function ipmSnCidr(id){
   const dm = /^dsub:(.+):(\d+)$/.exec(String(id));
   if (dm) { const s = IPM_DISC_SUPS.find(x => x.rid === dm[1]), k = s && ipmSupParts(s)[+dm[2]]; return k ? k.cidr : ''; }
+  const sm = /^sup:(.+)$/.exec(String(id));
+  if (sm) { const s = IPM_DISC_SUPS.find(x => x.rid === sm[1]); return s ? s.cidr : ''; }
   const s = IPM_SUBNETS.find(x => x[0] === id); return s ? s[0] : '';
+}
+/* Create Supernet (request, 9 Dec 2026) — from a Discovered Subnet row, opens the very same Create Subnet
+   Discovery Profile panel the toolbar button does, straight on the Supernet kind: the full rail + help card
+   layout with every field open to pick, exactly as if the admin had clicked Create Subnet Discovery Profile
+   and then the Supernet tile themselves. Nothing is prefilled. */
+function ipmSnCreateSupernet(){
+  ipmArOpen();
+  Object.assign(IPM.ar, { kind: 'supernet', solo: true });   /* solo: no IPv4 Subnet / Discover Subnet tiles — Supernet only */
+  ipmArPaint();
 }
 function ipmSnSchedule(id){
   const cidr = ipmSnCidr(id); if (!cidr) return;
@@ -47512,7 +47538,16 @@ function ipmRowMenu(anchor, id){
   if (ipmKind() === 'routers' && IPM.tab === 'subnets') return stcMenu(anchor, [
     /* Scheduler (request, 2 Nov 2026) — the profile grid's own Schedule form, aimed at this one subnet */
     { t: 'Scheduler', ic: 'schedule', fn: () => ipmSnSchedule(id) },
+    /* Create Supernet (request, 9 Dec 2026) — static (disabled) on a row that is already a supernet: it
+       cannot be turned into a supernet a second time. Enabled on a plain subnet row. */
+    { t: 'Create Supernet', ic: 'network', dis: /^(?:sup|dsub):/.test(String(id)), fn: () => ipmSnCreateSupernet() },
     { t: 'Delete discovered subnet', ic: 'trash-alt', del: true, fn: () => {
+      const spm = /^sup:(.+)$/.exec(String(id));
+      if (spm) { const s = IPM_DISC_SUPS.find(x => x.rid === spm[1]); if (!s) return;
+        return ipmConfirm({ title: 'Delete ' + s.cidr + '?', icon: 'trash', confirmText: 'Delete',
+          body: `${ipmEsc(s.cidr)} and every subnet discovered under it are removed from Discovered Subnet.`,
+          onOk: () => { IPM_DISC_SUPS.splice(IPM_DISC_SUPS.indexOf(s), 1);
+            IPM.flash = { title: 'Discovered subnet deleted', body: s.cidr + ' has been removed.' }; stMainPaint(); } }); }
       const dm = /^dsub:(.+):(\d+)$/.exec(String(id));
       if (dm) { const s = IPM_DISC_SUPS.find(x => x.rid === dm[1]), k = s && ipmSupParts(s)[+dm[2]]; if (!k) return;
         return ipmConfirm({ title: 'Delete ' + k.cidr + '?', icon: 'trash', confirmText: 'Delete',
@@ -47795,7 +47830,7 @@ const IPM_AR_TARGET = [{ key: 'cidr', label: 'IP/CIDR' }, { key: 'csv', label: '
 const ipmSiteOpts = cur => [...new Set(IPM_SITES.concat(cur ? [cur] : []))].map(x => ipmOpt(x));
 const IPM_AR_EXCLUDE = [{ key: 'ip', label: 'IP' }, { key: 'iprange', label: 'IP Range' }];
 const ipmArDefaults = () => ({ target: 'cidr', targetValue: '', manualIps: '', excludeMode: 'ip', collectorType: 'Collector', collector: '',
-  site: '', profile: [], retryCount: '2', gateway: '', pingCheck: true, notify: '', editId: null, kind: 'ipv4', devices: [], netAddr: '', netMask: '255.255.0.0/16', supName: '', supDesc: '', scan: null, scanKey: '', subs: [], subSel: [], subQ: '' });
+  site: '', profile: [], retryCount: '2', gateway: '', pingCheck: true, notify: '', editId: null, kind: 'ipv4', devices: [], netAddr: '', netMask: '255.255.0.0/16', supName: '', supDesc: '', scan: null, scanKey: '', subs: [], subSel: [], subQ: '', solo: false });
 /* the panel's TYPE rail (request, 6 Oct 2026, with APM › Application Registration's Host/VM · Docker · Kubernetes rail as the
    reference): IPv4 Subnet is the form that was here; Discover Subnet is ONE field, Select Devices (Firewall · Switch · Router) */
 const IPM_AR_KINDS = [{ key: 'ipv4', label: 'IPv4 Subnet', icon: 'ip',
@@ -48153,7 +48188,13 @@ function ipmArPaint(){
   /* EDIT opens the full Create layout too (request, 8 Oct 2026) — rail + form + help card — with the profile's own
      kind (IPv4 Subnet) lit and the other two kinds disabled: a saved profile's type cannot change */
   const help = IPM.opt === '2' && !d.fromPending;   /* the approve flow needs no help card (29 Sep 2026) */
-  const rail = help ? `<nav class="ipmkind" aria-label="Discovery type">${IPM_AR_KINDS.map(k => `<button type="button" class="ipmkindi${d.kind === k.key ? ' on' : ''}" data-kind="${k.key}"${d.editId && d.kind !== k.key ? ' disabled' : ''}><span>${ipmEsc(k.label)}</span></button>`).join('')}</nav>` : '';
+  /* solo (request, 9 Dec 2026, "Create Supernet" from a Discovered Subnet row): no rail — IPv4 Subnet and
+     Discover Subnet are not options here, only the Supernet form itself */
+  /* Supernet is no longer a tile on Create Subnet Discovery Profile itself (request, 9 Dec 2026) — it is
+     only reachable from "Create Supernet". An existing supernet profile being edited still shows its own
+     (disabled) tile, same as every other kind does while editing. */
+  const railKinds = IPM_AR_KINDS.filter(k => k.key !== 'supernet' || (d.editId && d.kind === 'supernet'));
+  const rail = help && !d.solo ? `<nav class="ipmkind" aria-label="Discovery type">${railKinds.map(k => `<button type="button" class="ipmkindi${d.kind === k.key ? ' on' : ''}" data-kind="${k.key}"${d.editId && d.kind !== k.key ? ' disabled' : ''}><span>${ipmEsc(k.label)}</span></button>`).join('')}</nav>` : '';
   const disc = help && d.kind === 'discover';
   const discBody = `<div class="ip-form">${ipmArNameHTML(d, 'Discovery name', 'e.g. Core routers', 'What this device discovery covers')}${'' /* Gateway IP REMOVED from Discover Subnet (request, 30 Oct 2026); the IPv4 Subnet form keeps it */}${ipmField('Select Devices', `<obs-select id="arDevices" block multiple allow-clear placeholder="Select" options='${ipmJ(IPM_AR_DEVICES.map(x => ipmOpt(x)))}' value="${ipmEsc(d.devices.join(','))}"></obs-select>`, null, true)}${ipmNotifyHTML(d) /* Notify + Bcc on Discover Subnet too (request, 9 Oct 2026) */}</div>`;
   const foot = `<div class="ip-row ipmfoot"><span class="ip-req"><i class="req">&#42;</i> fields are mandatory</span><span class="ip-spacer"></span>
@@ -48169,7 +48210,7 @@ function ipmArPaint(){
   /* opened from Subnet Approval (request, 29 Sep 2026): the title is "<CIDR> - Approve" (or "- Approve as guest")
      with the subnet's state as a tag under it — Pending until this panel is saved */
   const fp = d.fromPending, pr = fp && IPM_PENDING.find(x => x.id === fp.id);
-  ipmPanel(pr ? pr.cidr + ' - ' + (fp.guest ? 'Approve as guest' : 'Approve') : d.editId ? 'Edit Subnet Discovery Profile' : 'Create Subnet Discovery Profile',
+  ipmPanel(pr ? pr.cidr + ' - ' + (fp.guest ? 'Approve as guest' : 'Approve') : d.editId ? 'Edit Subnet Discovery Profile' : d.solo ? 'Create Supernet' : 'Create Subnet Discovery Profile',
     help ? `<div class="ipmarwrap">${rail}<div class="ipmarform">${(k => k ? `<div class="ipmkhd"><h3>${ipmEsc(k.head)}</h3><p>${ipmEsc(k.sub)}</p></div>` : '')(IPM_AR_KINDS.find(x => x.key === d.kind))}${disc ? discBody : help && d.kind === 'supernet' ? supBody : body}</div>${ipmHelpHTML()}</div>` : body, foot,
     help ? '97vw' : '684px', pr ? ['Pending', 'tag-orange'] : null);
   ipmArBind();
@@ -48262,7 +48303,8 @@ function ipmArBind(){
   on('#arCreateProfile', 'click', () => ipmTap(ipmCrOpen));
   on('#arReset', 'click', () => ipmTap(() => { const id = IPM.ar && IPM.ar.editId; const r = id && IPM_ROUTERS.find(x => x.id === id);
     const fp = IPM.ar && IPM.ar.fromPending, pr = fp && IPM_PENDING.find(x => x.id === fp.id);   /* Reset keeps the subnet it came from */
-    IPM.ar = Object.assign(ipmArDefaults(), r ? { targetValue: r.ip, site: r.site, profile: [r.profile], editId: id } : {},
+    const solo = IPM.ar && IPM.ar.solo;   /* Reset keeps "Create Supernet" solo (request, 9 Dec 2026) */
+    IPM.ar = Object.assign(ipmArDefaults(), solo ? { kind: 'supernet', solo: true } : {}, r ? { targetValue: r.ip, site: r.site, profile: [r.profile], editId: id } : {},
       pr ? { targetValue: pr.cidr, fromPending: fp } : {}); ipmArPaint(); }));
   /* Reject from the panel: close it, then the usual reject confirm */
   on('#arReject', 'click', () => ipmTap(() => { const fp = IPM.ar && IPM.ar.fromPending; ipmPanelClose(); if (fp) ipmDecide(fp.id, false); }));

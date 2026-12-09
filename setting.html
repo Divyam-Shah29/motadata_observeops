@@ -15948,10 +15948,14 @@ html:not([data-theme="light"]) #ippPage .ippbox,html:not([data-theme="light"]) #
 .ipmhelp .dphcb ul{margin:4px 0 4px 18px}
 /* the footer belongs to the FORM (request, 29 Sep 2026): Reset / Add end on the form's own right edge, 20px
    short of the help card's divider — and that divider runs on down through the footer to the drawer floor.
-   420px is .ipmhelp's width; change one, change both. */
-#ipmDr:has(.ipmarwrap) .ip-sp-foot{position:relative;padding-right:calc(420px + 20px)}
-#ipmDr:has(.ipmarwrap) .ip-sp-foot::after{content:'';position:absolute;top:0;bottom:0;right:419px;width:1px;background:var(--border-color)}
+   420px is .ipmhelp's width; change one, change both. Keyed off .ipmhelp itself (not .ipmarwrap), so a
+   rail+form layout with no help card (Create Supernet's solo panel) does not inherit this offset. */
+#ipmDr:has(.ipmhelp) .ip-sp-foot{position:relative;padding-right:calc(420px + 20px)}
+#ipmDr:has(.ipmhelp) .ip-sp-foot::after{content:'';position:absolute;top:0;bottom:0;right:419px;width:1px;background:var(--border-color)}
 .ipm .ip-sp-foot{flex:none;padding:12px 20px 16px}
+/* Create Supernet's solo footer (request, 9 Dec 2026): Reset / Save and Run sit flush at the right edge,
+   with a divider line above them separating the footer from the form */
+.ipmfoot.ipmsolofoot{border-top:1px solid var(--border-color);padding-top:12px}
 .ipm .ip-form obs-radio{align-self:flex-start}
 .ipm .ipmfile{display:flex;align-items:stretch;min-width:0}
 .ipm .ipmfilebox{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;min-height:32px;box-sizing:border-box;padding:0 12px;
@@ -45566,7 +45570,7 @@ function gcfHTML(){
     <div class="gcfgrid">
       ${fi('Name', inp(F.name, 'Name', 'GCF.name=this.value'), t && !F.name.trim())}
       ${fi('Device IP', sel(F.path, 'Select', 'gcfIp'), t && !F.path.trim())}
-      ${fi('Credential Profile', `<div class="gcfcr"><div style="flex:none;width:200px">${sel(F.cred, 'Select', 'gcfCred')}</div><button type="button" class="stbtn" style="height:40px;white-space:nowrap" onclick="gcfNewCred()">Create Credential Profile</button><button type="button" class="stbtn pri" style="height:40px" onclick="gcfRun()"${F.busy ? ' disabled' : ''}>${F.busy ? 'Running…' : 'Run'}</button></div>`, t && !F.cred)}
+      ${fi('Credential Profile', `<div class="gcfcr"><div style="flex:none;width:200px">${sel(F.cred, 'Select', 'gcfCred')}</div><button type="button" class="stbtn" style="height:40px;white-space:nowrap" onclick="gcfNewCred()">Create Credential Profile</button><button type="button" data-tip="${F.busy ? 'Running…' : 'Run'}" aria-label="Run" style="height:40px;width:40px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;padding:0;color:var(--page-text-color);cursor:${F.busy ? 'default' : 'pointer'};opacity:${F.busy ? '.45' : '1'}" onclick="gcfRun()"${F.busy ? ' disabled' : ''}><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 8v8l6-4-6-4Z" fill="currentColor"/></svg></button></div>`, t && !F.cred)}
     </div>
     <h3 class="gcfh3">Metric Group</h3>
     ${groups}
@@ -48171,7 +48175,7 @@ function ipmArPaint(){
   const rail = help && !d.solo ? `<nav class="ipmkind" aria-label="Discovery type">${railKinds.map(k => `<button type="button" class="ipmkindi${d.kind === k.key ? ' on' : ''}" data-kind="${k.key}"${d.editId && d.kind !== k.key ? ' disabled' : ''}><span>${ipmEsc(k.label)}</span></button>`).join('')}</nav>` : '';
   const disc = help && d.kind === 'discover';
   const discBody = `<div class="ip-form">${ipmArNameHTML(d, 'Discovery name', 'e.g. Core routers', 'What this device discovery covers')}${'' /* Gateway IP REMOVED from Discover Subnet (request, 30 Oct 2026); the IPv4 Subnet form keeps it */}${ipmField('Select Devices', `<obs-select id="arDevices" block multiple allow-clear placeholder="Select" options='${ipmJ(IPM_AR_DEVICES.map(x => ipmOpt(x)))}' value="${ipmEsc(d.devices.join(','))}"></obs-select>`, null, true)}${ipmNotifyHTML(d) /* Notify + Bcc on Discover Subnet too (request, 9 Oct 2026) */}</div>`;
-  const foot = `<div class="ip-row ipmfoot"><span class="ip-req"><i class="req">&#42;</i> fields are mandatory</span><span class="ip-spacer"></span>
+  const foot = `<div class="ip-row ipmfoot${d.solo ? ' ipmsolofoot' : ''}"><span class="ip-req"><i class="req">&#42;</i> fields are mandatory</span><span class="ip-spacer"></span>
       ${d.fromPending
         /* opened from Subnet Approval (request, 29 Sep 2026): the footer DECIDES the subnet — Reject | Approve —
            in place of Reset | Add IP Address Discovery */
@@ -48184,9 +48188,11 @@ function ipmArPaint(){
   /* opened from Subnet Approval (request, 29 Sep 2026): the title is "<CIDR> - Approve" (or "- Approve as guest")
      with the subnet's state as a tag under it — Pending until this panel is saved */
   const fp = d.fromPending, pr = fp && IPM_PENDING.find(x => x.id === fp.id);
+  /* solo (Create Supernet): no help card, and the panel is a half-page popup, not the full-width 97vw
+     the rail + help card layout otherwise needs (request, 9 Dec 2026) */
   ipmPanel(pr ? pr.cidr + ' - ' + (fp.guest ? 'Approve as guest' : 'Approve') : d.editId ? 'Edit Subnet Discovery Profile' : d.solo ? 'Create Supernet' : 'Create Subnet Discovery Profile',
-    help ? `<div class="ipmarwrap">${rail}<div class="ipmarform">${(k => k ? `<div class="ipmkhd"><h3>${ipmEsc(k.head)}</h3><p>${ipmEsc(k.sub)}</p></div>` : '')(IPM_AR_KINDS.find(x => x.key === d.kind))}${disc ? discBody : help && d.kind === 'supernet' ? supBody : body}</div>${ipmHelpHTML()}</div>` : body, foot,
-    help ? '97vw' : '684px', pr ? ['Pending', 'tag-orange'] : null);
+    help ? `<div class="ipmarwrap">${rail}<div class="ipmarform">${(k => k ? `<div class="ipmkhd"><h3>${ipmEsc(k.head)}</h3><p>${ipmEsc(k.sub)}</p></div>` : '')(IPM_AR_KINDS.find(x => x.key === d.kind))}${disc ? discBody : help && d.kind === 'supernet' ? supBody : body}</div>${d.solo ? '' : ipmHelpHTML()}</div>` : body, foot,
+    d.solo ? '50vw' : help ? '97vw' : '684px', pr ? ['Pending', 'tag-orange'] : null);
   ipmArBind();
 }
 /* Clear shown by DEFAULT in a multi obs-select's menu (request, 6 Oct 2026). obs-select 0.1.166 renders its footer

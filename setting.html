@@ -46858,14 +46858,16 @@ function ipmDhSchedule(id){
     months: x ? x.months.slice() : [], dates: x ? x.dates.slice() : [], notify: x ? x.notify : '', bcc: x ? x.bcc : '', showBcc: !!(x && x.bcc), auto: false, err: {} };
   dpSfPaint(true);
 }
-/* Create Supernet (request, 9 Dec 2026) — from a Discovered Subnet row, opens the very same Create Subnet
-   Discovery Profile panel the toolbar button does, straight on the Supernet kind: the full rail + help card
-   layout with every field open to pick, exactly as if the admin had clicked Create Subnet Discovery Profile
-   and then the Supernet tile themselves. Nothing is prefilled. */
-function ipmSnCreateSupernet(){
+/* Create Supernet (request, 9 Dec 2026; network address prefill request, 10 Dec 2026) — from a Discovered
+   Subnet row, opens the solo Create Supernet panel (Supernet kind only, no rail, no help card) with the
+   Network address already set to the subnet it was opened from. The row this action is enabled on is always
+   a plain subnet (it is disabled on a row already in supernet mode), whose id IS its own CIDR. */
+function ipmSnCreateSupernet(id){
+  const addr = id ? String(id).split('/')[0] : '';
   ipmArOpen();
-  Object.assign(IPM.ar, { kind: 'supernet', solo: true });   /* solo: no IPv4 Subnet / Discover Subnet tiles — Supernet only */
+  Object.assign(IPM.ar, { kind: 'supernet', solo: true, netAddr: addr, netMask: addr ? ipmAutoMask(addr) : IPM.ar.netMask });
   ipmArPaint();
+  if (addr) ipmSupQueue();   /* address (and mask) are already known, so the scan starts right away */
 }
 function ipmDhSchedSave(){
   const S = DP.sf, r = IPM_DHCP.find(x => x.id === S.dh); if (!r) return;
@@ -47527,7 +47529,7 @@ function ipmRowMenu(anchor, id){
   if (ipmKind() === 'routers' && IPM.tab === 'subnets') return stcMenu(anchor, [
     /* Create Supernet (request, 9 Dec 2026) — static (disabled) on a row that is already a supernet: it
        cannot be turned into a supernet a second time. Enabled on a plain subnet row. */
-    { t: 'Create Supernet', ic: 'network', dis: /^(?:sup|dsub):/.test(String(id)), fn: () => ipmSnCreateSupernet() },
+    { t: 'Create Supernet', ic: 'network', dis: /^(?:sup|dsub):/.test(String(id)), fn: () => ipmSnCreateSupernet(id) },
     { t: 'Delete discovered subnet', ic: 'trash-alt', del: true, fn: () => {
       const spm = /^sup:(.+)$/.exec(String(id));
       if (spm) { const s = IPM_DISC_SUPS.find(x => x.rid === spm[1]); if (!s) return;
@@ -47817,7 +47819,7 @@ const IPM_AR_TARGET = [{ key: 'cidr', label: 'IP/CIDR' }, { key: 'csv', label: '
 const ipmSiteOpts = cur => [...new Set(IPM_SITES.concat(cur ? [cur] : []))].map(x => ipmOpt(x));
 const IPM_AR_EXCLUDE = [{ key: 'ip', label: 'IP' }, { key: 'iprange', label: 'IP Range' }];
 const ipmArDefaults = () => ({ target: 'cidr', targetValue: '', manualIps: '', excludeMode: 'ip', collectorType: 'Collector', collector: '',
-  site: '', profile: [], retryCount: '2', gateway: '', pingCheck: true, notify: '', editId: null, kind: 'ipv4', devices: [], netAddr: '', netMask: '255.255.0.0/16', supName: '', supDesc: '', scan: null, scanKey: '', subs: [], subSel: [], subQ: '', solo: false });
+  site: '', profile: [], retryCount: '2', gateway: '', pingCheck: true, notify: '', editId: null, kind: 'ipv4', devices: [], netAddr: '', netMask: '255.255.0.0/16', desiredMask: 24, supName: '', supDesc: '', scan: null, scanKey: '', subs: [], subSel: [], subQ: '', solo: false });
 /* the panel's TYPE rail (request, 6 Oct 2026, with APM › Application Registration's Host/VM · Docker · Kubernetes rail as the
    reference): IPv4 Subnet is the form that was here; Discover Subnet is ONE field, Select Devices (Firewall · Switch · Router) */
 const IPM_AR_KINDS = [{ key: 'ipv4', label: 'IPv4 Subnet', icon: 'ip',
@@ -47942,9 +47944,11 @@ let ipmSupT = null;
 const ipmSupIp = a => a.split('.').reduce((n, o) => n * 256 + +o, 0) >>> 0;
 const ipmSupStr = n => [24, 16, 8, 0].map(b => (n >>> b) & 255).join('.');
 const ipmSupMask = p => ipmSupStr(p ? (0xFFFFFFFF << (32 - p)) >>> 0 : 0);
-function ipmSupFind(addr, p){
+/* `desired` (request, 10 Dec 2026) — the split size the admin picked on "Desired Subnet mask"; falls back
+   to the old auto-computed size (p<24 ? 24 : clamp(p+3, 30)) when not given */
+function ipmSupFind(addr, p, desired){
   const base = (ipmSupIp(addr) & ((0xFFFFFFFF << (32 - p)) >>> 0)) >>> 0;
-  const sp = p < 24 ? 24 : Math.min(30, p + 3), step = 2 ** (32 - sp), total = 2 ** (sp - p), n = Math.min(50, total);
+  const sp = Math.max(p, desired || (p < 24 ? 24 : Math.min(30, p + 3))), step = 2 ** (32 - sp), total = 2 ** (sp - p), n = Math.min(50, total);
   let seed = base % 9973 + p;
   const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   return Array.from({ length: n }, (_, i) => { const net = (base + i * step) >>> 0, r = rnd();
@@ -47981,11 +47985,15 @@ function ipmAutoMask(addr){
   const m = [24, 16, 8, 0].map(sh => ((0xffffffff << (32 - p)) >>> sh) & 255).join('.');
   return m + '/' + p;
 }
+/* Desired Subnet mask (request, 10 Dec 2026): the split size ipmSupFind() divides the supernet into — /24 to
+   /30, shown with the hosts each prefix holds, same wording pattern as the Network mask list */
+const IPM_DESIRED_MASK_OPTS = Array.from({ length: 7 }, (_, i) => { const p = 24 + i, m = [24, 16, 8, 0].map(sh => ((0xffffffff << (32 - p)) >>> sh) & 255).join('.');
+  return ipmOpt(`${m}/${p} - ${(2 ** (32 - p) - 2).toLocaleString('en-US')} Hosts`, String(p)); });
 function ipmSupQueue(){
   const d = IPM.ar; if (!d || d.kind !== 'supernet') return;
   clearTimeout(ipmSupT);
   const a = String(d.netAddr || '').trim(), ok = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/.test(a);
-  const key = ok ? a + '|' + d.netMask : '';
+  const key = ok ? a + '|' + d.netMask + '|' + d.desiredMask : '';
   if (key === d.scanKey) return;
   d.scanKey = key; d.subs = []; d.subSel = []; d.subQ = ''; d.scan = null; ipmSupPaint();
   if (!ok) return;
@@ -47994,7 +48002,7 @@ function ipmSupQueue(){
     d.scan = 'run'; ipmSupPaint();
     ipmSupT = setTimeout(() => {
       if (IPM.ar !== d || d.scanKey !== key) return;
-      d.subs = ipmSupFind(a, +String(d.netMask).split('/')[1]); d.subSel = d.subs.map(x => x.id);   /* checkbox column restored (2 Nov 2026): every row starts ticked */
+      d.subs = ipmSupFind(a, +String(d.netMask).split('/')[1], d.desiredMask); d.subSel = d.subs.map(x => x.id);   /* checkbox column restored (2 Nov 2026): every row starts ticked */
       d.scan = 'done'; ipmSupPaint();
     }, 1800);
   }, 600);
@@ -48165,10 +48173,12 @@ function ipmArPaint(){
   const body = bodyHead.replace(/<\/div>$/, '') + common;
   /* Supernet: Network address | Network mask and nothing else — the collector / credential / retry / ping / notify
      fields were shown here first and REMOVED on request (7 Oct 2026) */
-  /* Supernet name removed, Description moved below Network mask (request, 9 Dec 2026) */
+  /* Supernet name removed, Description moved below Network mask (request, 9 Dec 2026); Desired Subnet mask
+     added (request, 10 Dec 2026) — the size ipmSupFind() splits the supernet into */
   const supBody = `<div class="ip-form">
     ${ipmField('Network address', `<obs-select id="arNetAddr" block searchable="true" placeholder="Select a discovered subnet"${d.editId ? ' disabled' : ''} options='${ipmJ(ipmNetAddrOpts(d.netAddr))}' value="${ipmEsc(d.netAddr)}"></obs-select>`, null, true)}
     ${ipmField('Network mask', ` <obs-select id="arNetMask" block disabled placeholder="Auto-filled from the network address" options='${ipmJ(IPM_MASK_OPTS)}' value="${d.netAddr ? ipmEsc(d.netMask) : ''}"></obs-select>`, null, true)}
+    ${ipmField('Desired Subnet mask', `<obs-select id="arDesiredMask" block options='${ipmJ(IPM_DESIRED_MASK_OPTS)}' value="${ipmEsc(d.desiredMask)}"></obs-select>`, null, true)}
     ${ipmField('Description', `<obs-input id="arSupDesc" block placeholder="What this supernet covers" value="${ipmEsc(d.supDesc)}"></obs-input>`)}</div>
     <div id="arSupRes" class="ipmsup">${ipmSupResHTML(d)}</div>`;
   /* EDIT opens the full Create layout too (request, 8 Oct 2026) — rail + form + help card — with the profile's own
@@ -48260,6 +48270,7 @@ function ipmArBind(){
   on('#arNetAddr', 'change', e => { IPM.ar.netAddr = ipmVal(e);
     if (IPM.ar.netAddr) { IPM.ar.netMask = ipmAutoMask(IPM.ar.netAddr); const mk = P.querySelector('#arNetMask'); if (mk) mk.value = IPM.ar.netMask; }   /* auto-fill the mask */
     ipmSupQueue(); });
+  on('#arDesiredMask', 'change', e => { IPM.ar.desiredMask = +ipmVal(e); ipmSupQueue(); });
   on('#arSupName', 'input', e => { IPM.ar.supName = ipmVal(e); });
   on('#arSupDesc', 'input', e => { IPM.ar.supDesc = ipmVal(e); });
   /* the mask is DISABLED and derived from the network address (request, 30 Oct 2026) — empty with its placeholder
